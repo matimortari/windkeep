@@ -61,7 +61,7 @@
                 {{ selected.description }}
                 <nuxt-link v-if="selected.docsUrl" :to="selected.docsUrl" target="_blank" class="ml-1 inline-flex items-center gap-0.5 text-secondary hover:underline">
                   <span>{{ selected.docsLabel }}</span>
-                  <icon name="ph:arrow-up-right-bold" size="12" />
+                  <icon name="ph:arrow-up-right-bold" size="15" />
                 </nuxt-link>
               </p>
 
@@ -96,41 +96,54 @@
                   {{ selected.secretsHint }}
                 </p>
 
-                <div class="mt-4 flex min-w-0 flex-col gap-4 rounded-md border bg-muted/30 p-4">
-                  <div v-for="(secret, index) in selected.secrets" :key="secret.name" class="flex min-w-0 flex-col gap-0.5">
+                <div v-if="generatedSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-4 rounded-md border bg-muted/30 p-4">
+                  <div v-for="row in generatedSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
                     <div class="relative navigation-group min-w-0">
-                      <span class="min-w-0 truncate font-mono text-sm font-medium"><span class="opacity-70">{{ index + 1 }}.</span> {{ secret.name }}</span>
+                      <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
                       <span
-                        v-if="secret.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
-                        :aria-expanded="openTooltipKey === `secret-${secret.name}`" @click.stop="toggleTooltip(`secret-${secret.name}`, $event)"
+                        v-if="row.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
+                        :aria-expanded="openTooltipKey === `secret-${row.name}`" @click.stop="toggleTooltip(`secret-${row.name}`, $event)"
                       >
-                        <icon name="ph:info-bold" size="20" />
+                        <icon name="ph:info-bold" size="15" />
                       </span>
                       <span
-                        v-if="secret.description" class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
-                        :class="openTooltipKey === `secret-${secret.name}` ? 'opacity-100!' : ''"
-                      >{{ secret.description }}</span>
-                      <button
-                        v-if="resolveSecretValue(secret)" type="button"
-                        class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${secret.name}`"
-                        @click="copyValue(secret.name, resolveSecretValue(secret)!)"
-                      >
-                        <icon :name="copyIcons[secret.name]?.icon.value || 'ph:copy-bold'" size="20" />
+                        v-if="row.description" class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
+                        :class="openTooltipKey === `secret-${row.name}` ? 'opacity-100!' : ''"
+                      >{{ row.description }}</span>
+                      <button type="button" class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${row.name}`" @click="copyValue(row.name, row.value)">
+                        <icon :name="copyIcons[row.name]?.icon.value || 'ph:copy-bold'" size="15" />
                       </button>
                     </div>
-                    <span v-if="resolveSecretValue(secret) || secret.placeholder" class="text-caption min-w-0 truncate" :class="secret.instruction && !resolveSecretValue(secret) ? '' : 'font-mono!'" :title="resolveSecretValue(secret) || secret.placeholder">
-                      {{ resolveSecretValue(secret) || secret.placeholder }}
-                    </span>
+                    <span class="text-caption min-w-0 truncate font-mono!">{{ row.value }}</span>
                   </div>
                 </div>
 
+                <ul v-if="manualSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-2">
+                  <li v-for="row in manualSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
+                    <div class="relative navigation-group min-w-0">
+                      <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
+                      <span
+                        v-if="row.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
+                        :aria-expanded="openTooltipKey === `secret-${row.name}`" @click.stop="toggleTooltip(`secret-${row.name}`, $event)"
+                      >
+                        <icon name="ph:info-bold" size="15" />
+                      </span>
+                      <span
+                        v-if="row.description" class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
+                        :class="openTooltipKey === `secret-${row.name}` ? 'opacity-100!' : ''"
+                      >{{ row.description }}</span>
+                    </div>
+                    <span class="text-caption min-w-0">{{ row.placeholder }}</span>
+                  </li>
+                </ul>
+
                 <div class="mt-4 flex flex-col gap-2">
                   <button type="button" class="btn-secondary w-fit" :disabled="!canManage" @click="isSecretsDialogOpen = true">
-                    <icon name="ph:plus-bold" size="20" />
-                    <span>Create secrets in project</span>
+                    <icon name="ph:key-bold" size="20" />
+                    <span>Generate Token</span>
                   </button>
                   <p v-if="!canManage" class="text-caption text-xs! text-warning">
-                    Only project owners and admins can create secrets and service tokens.
+                    Only project owners and admins can create service tokens.
                   </p>
                 </div>
               </details>
@@ -140,11 +153,7 @@
                   <icon name="ph:caret-right-bold" size="15" class="shrink-0 transition-transform group-open:rotate-90" />
                   {{ selected.snippetHeading || "Snippet" }}
                   <code class="text-caption text-xs! font-normal! tracking-normal! normal-case!">{{ snippet.filename }}</code>
-                  <span
-                    class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
-                    :aria-expanded="openTooltipKey === 'snippet'"
-                    @click.stop="toggleTooltip('snippet', $event)"
-                  >
+                  <span class="peer/tip shrink-0 cursor-pointer text-muted-foreground" :aria-expanded="openTooltipKey === 'snippet'" @click.stop="toggleTooltip('snippet', $event)">
                     <icon name="ph:info-bold" size="15" />
                   </span>
                   <span
@@ -191,6 +200,7 @@ const mediaQueryAbort = new AbortController()
 const openTooltipKey = ref<string | null>(null)
 const openTooltipEl = ref<HTMLElement | null>(null)
 const generatedRawToken = ref("")
+const generatedEnvironments = ref<Environment[]>([])
 const isSecretsDialogOpen = ref(false)
 const copyIconKeys = [...new Set(INTEGRATIONS.flatMap(item => (item.secrets ?? []).map(secret => secret.name))), "workflow"]
 const copyIcons = Object.fromEntries(copyIconKeys.map(key => [key, useActionIcon("ph:copy-bold")])) as Record<string, ReturnType<typeof useActionIcon>>
@@ -206,8 +216,50 @@ const snippet = computed(() => {
   return selected.value.buildSnippet({ baseURL: (baseURL as string)?.replace(/\/$/, "") || "", projectId: props.projectId, projectSlug: props.projectSlug })
 })
 
-function handleTokenCreated(rawToken: string) {
-  generatedRawToken.value = rawToken
+function environmentPlaceholder(envs: Environment[]): string {
+  if (envs.length === 1) {
+    return envs[0] ?? ""
+  }
+  if (envs.length === 2) {
+    return `${envs[0]} or ${envs[1]}`
+  }
+  return `${envs.slice(0, -1).join(", ")}, or ${envs[envs.length - 1]}`
+}
+
+function resolveSecretValue(secret: IntegrationSecretVar) {
+  if (secret.source === "projectId") {
+    return props.projectId
+  }
+  if (secret.source === "serviceToken") {
+    return generatedRawToken.value || ""
+  }
+  if (secret.source === "environment") {
+    const envs = generatedEnvironments.value
+    return envs.length === 1 ? envs[0]! : ""
+  }
+  return ""
+}
+
+function resolveSecretPlaceholder(secret: IntegrationSecretVar) {
+  if (secret.source === "environment" && generatedEnvironments.value.length > 1) {
+    return environmentPlaceholder(generatedEnvironments.value)
+  }
+  return secret.placeholder || secret.description
+}
+
+const secretRows = computed(() => (selected.value?.secrets ?? []).map(secret => ({
+  name: secret.name,
+  description: secret.description,
+  value: resolveSecretValue(secret),
+  placeholder: resolveSecretPlaceholder(secret),
+})))
+
+const generatedSecretRows = computed(() => secretRows.value.filter(row => row.value))
+const manualSecretRows = computed(() => secretRows.value.filter(row => !row.value))
+
+function handleTokenCreated(payload: { rawToken: string, environments: Environment[] }) {
+  generatedRawToken.value = payload.rawToken
+  generatedEnvironments.value = payload.environments
   emit("tokenCreated")
 }
 
@@ -220,19 +272,6 @@ function toggleTooltip(key: string, event: MouseEvent) {
 
   openTooltipKey.value = key
   openTooltipEl.value = event.currentTarget as HTMLElement
-}
-
-function resolveSecretValue(secret: { source?: "projectId" | "serviceToken" | "environment", placeholder?: string }) {
-  if (secret.source === "projectId") {
-    return props.projectId
-  }
-  if (secret.source === "serviceToken") {
-    return generatedRawToken.value || ""
-  }
-  if (secret.source === "environment") {
-    return selected.value?.defaultEnvironments?.[0] || secret.placeholder || "PRODUCTION"
-  }
-  return ""
 }
 
 async function copyValue(key: string, value: string) {
@@ -269,6 +308,7 @@ watch(() => props.isOpen, (open) => {
   if (open) {
     selectedId.value = null
     generatedRawToken.value = ""
+    generatedEnvironments.value = []
   }
 })
 
@@ -277,6 +317,7 @@ watch(selectedId, () => {
   openTooltipKey.value = null
   openTooltipEl.value = null
   generatedRawToken.value = ""
+  generatedEnvironments.value = []
 })
 
 // The dialog unlocks page scroll on close; restore it while the sheet stays open

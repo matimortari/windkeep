@@ -51,7 +51,7 @@ const windkeepSecrets: IntegrationSecretVar[] = [
     name: "WINDKEEP_TOKEN",
     description: "Service token with access to the environments you want synced (Bearer st_…).",
     source: "serviceToken",
-    placeholder: "Generated when you create the secrets",
+    placeholder: "Generate Token below",
     instruction: true,
   },
   {
@@ -79,8 +79,8 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     defaultEnvironments: ["PRODUCTION"],
     steps: [
       {
-        title: "Create the secrets in WindKeep",
-        body: "Click Create secrets in project below. It generates a scoped service token and stores it alongside the project ID and environment; replace any <NAME> placeholders with real values.",
+        title: "Generate a service token",
+        body: "Click Generate Token below, then copy WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT into GitHub Actions.",
       },
       {
         title: "Create a Railway API token",
@@ -88,7 +88,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. The project ID can be copied from this sheet.",
+        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Railway values from Railway.",
       },
       {
         title: "Commit the workflow",
@@ -194,12 +194,12 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     defaultEnvironments: ["PRODUCTION"],
     steps: [
       {
-        title: "Create the secrets in WindKeep",
-        body: "Click Create secrets in project below. It generates a scoped service token and stores it alongside the project ID and environment; replace any <NAME> placeholders with real values.",
+        title: "Generate a service token",
+        body: "Click Generate Token below, then copy WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT into GitHub Actions.",
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT. Values can be copied from this sheet.",
+        body: "In your repo → Settings → Secrets and variables → Actions, add WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT. Values can be copied from the dialog.",
       },
       {
         title: "Add the fetch step",
@@ -212,7 +212,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     ],
     secrets: windkeepSecrets.map(s =>
       s.name === "WINDKEEP_TOKEN"
-        ? { ...s, placeholder: "Generated when you create the secrets" }
+        ? { ...s, placeholder: "Generate Token below" }
         : s,
     ),
     buildSnippet: ({ baseURL, projectId, projectSlug }) => ({
@@ -279,8 +279,8 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     defaultEnvironments: ["PRODUCTION"],
     steps: [
       {
-        title: "Create the secrets in WindKeep",
-        body: "Click Create secrets in project below. It generates a scoped service token and stores it alongside the project ID and environment; replace any <NAME> placeholders with real values.",
+        title: "Generate a service token",
+        body: "Click Generate Token below, then copy WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT into GitHub Actions.",
       },
       {
         title: "Create a Vercel token",
@@ -288,7 +288,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. WindKeep values can be copied from this sheet.",
+        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Vercel values from Vercel.",
       },
       {
         title: "Commit the workflow",
@@ -383,12 +383,12 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     defaultEnvironments: ["DEVELOPMENT"],
     steps: [
       {
-        title: "Create the secrets in WindKeep",
-        body: "Click Create secrets in project below. It generates a scoped service token and stores it alongside the project ID and environment; replace any <NAME> placeholders with real values.",
+        title: "Generate a service token",
+        body: "Click Generate Token below, then copy WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT into your shell or CI.",
       },
       {
         title: "Export WindKeep variables",
-        body: "Set WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT in your shell (or CI). Values can be copied from this sheet.",
+        body: "Set WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT in your shell (or CI). Values can be copied from the dialog.",
       },
       {
         title: "Add the pull script",
@@ -401,7 +401,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     ],
     secrets: windkeepSecrets.map((s) => {
       if (s.name === "WINDKEEP_TOKEN") {
-        return { ...s, placeholder: "Generated when you create the secrets" }
+        return { ...s, placeholder: "Generate Token below" }
       }
       if (s.name === "WINDKEEP_ENVIRONMENT") {
         return { ...s, placeholder: "DEVELOPMENT" }

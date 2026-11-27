@@ -1,8 +1,45 @@
 <template>
-  <Dialog :is-open="isOpen" title="Create Integration Secrets" @update:is-open="emit('update:isOpen', $event)">
-    <form class="flex flex-col gap-4 md:w-xl" @submit.prevent="handleSubmit">
+  <Dialog :is-open="isOpen" :title="generatedRawToken ? 'Copy Secrets' : 'Generate Token'" @update:is-open="emit('update:isOpen', $event)">
+    <template v-if="generatedRawToken">
+      <div class="flex flex-col gap-4 md:w-xl">
+        <p class="text-caption">
+          Copy these into your CI provider. The token won't be shown again after you close this dialog.
+        </p>
+
+        <div class="flex min-w-0 flex-col gap-2 rounded-md border bg-muted/30 p-4">
+          <div v-for="row in generatedRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
+            <div class="navigation-group min-w-0">
+              <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
+              <button type="button" class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${row.name}`" @click="copyValue(row.name, row.value)">
+                <icon :name="copyIcons[row.name]?.icon.value || 'ph:copy-bold'" size="15" />
+              </button>
+            </div>
+            <span class="text-caption min-w-0 truncate font-mono!">{{ row.value }}</span>
+          </div>
+        </div>
+
+        <ul v-if="manualRows.length" class="flex min-w-0 flex-col gap-2">
+          <li v-for="row in manualRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
+            <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
+            <span class="text-caption min-w-0">{{ row.placeholder }}</span>
+          </li>
+        </ul>
+
+        <footer class="flex flex-row items-center justify-end">
+          <nav class="navigation-group">
+            <button type="button" class="btn-primary" @click="copyAll">
+              <icon :name="copyAllIcon.icon.value" size="20" />
+              <span>Copy All Secrets</span>
+            </button>
+          </nav>
+        </footer>
+      </div>
+    </template>
+
+    <form v-else class="flex flex-col gap-4 md:w-xl" @submit.prevent="handleSubmit">
       <div class="flex flex-col items-start gap-1">
         <span class="text-sm font-semibold">Environments</span>
+        <span class="text-xs text-muted-foreground">Token can only read secrets from the environments you select.</span>
         <div class="navigation-group flex-wrap">
           <button
             v-for="env in ENVIRONMENTS" :key="env.value"
@@ -14,35 +51,7 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-1">
-        <span class="text-sm font-semibold">Secrets</span>
-        <ul class="divide-y rounded-md border bg-muted/30">
-          <li v-for="row in rows" :key="row.name" class="flex min-h-11 items-center gap-3 px-3 py-1.5 transition-opacity" :class="row.included ? '' : 'opacity-50'">
-            <button
-              type="button" class="flex w-52 shrink-0 items-center gap-2 text-left disabled:cursor-not-allowed"
-              :disabled="row.exists" :aria-pressed="row.included"
-              @click="row.included = !row.included"
-            >
-              <icon :name="row.included ? 'ph:check-square-fill' : 'ph:square-bold'" size="18" class="shrink-0" :class="row.included ? 'text-secondary' : 'text-muted-foreground'" />
-              <span class="truncate font-mono text-sm font-medium" :title="row.name">{{ row.name }}</span>
-            </button>
-
-            <span v-if="row.exists" class="text-caption">Already in project</span>
-            <span v-else-if="row.source" class="text-caption min-w-0 truncate" :class="row.source === 'projectId' ? 'font-mono!' : ''" :title="autoValueLabel(row)">
-              {{ autoValueLabel(row) }}
-            </span>
-            <input
-              v-else v-model="row.value"
-              type="text" class="h-8 min-w-0 flex-1 py-1! font-mono text-sm placeholder:font-sans"
-              :disabled="!row.included" :placeholder="row.placeholder"
-              :aria-label="`${row.name} value`"
-            >
-          </li>
-        </ul>
-        <span class="text-xs text-muted-foreground">Empty values are saved as placeholders you can edit later.</span>
-      </div>
-
-      <div v-if="includesToken" class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
+      <div class="grid grid-cols-1 gap-2 md:grid-cols-[1fr_10rem]">
         <div class="flex flex-col gap-1">
           <label for="integration-token-name" class="text-sm font-semibold">Token name</label>
           <input id="integration-token-name" v-model="form.tokenName" type="text" placeholder="e.g. Railway Deploy">
@@ -63,8 +72,8 @@
             Cancel
           </button>
           <button type="submit" class="btn-success" :disabled="!canSubmit || isSubmitting">
-            <icon :name="isSubmitting ? 'ph:circle-notch-bold' : 'ph:plus-bold'" size="20" :class="isSubmitting ? 'animate-spin' : ''" />
-            <span>Create</span>
+            <icon :name="isSubmitting ? 'ph:circle-notch-bold' : 'ph:arrow-right-bold'" size="20" :class="isSubmitting ? 'animate-spin' : ''" />
+            <span>Generate</span>
           </button>
         </nav>
       </footer>
@@ -81,17 +90,57 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   "update:isOpen": [value: boolean]
-  "tokenCreated": [rawToken: string]
+  "tokenCreated": [payload: { rawToken: string, environments: Environment[] }]
 }>()
 
-const secretsStore = useSecretsStore()
 const projectStore = useProjectStore()
-const isSubmitting = computed(() => projectStore.loading || secretsStore.loading)
-const rows = ref<{ name: string, description: string, placeholder?: string, source?: IntegrationSecretVar["source"], value: string, included: boolean, exists: boolean }[]>([])
-const form = ref<{ environments: Environment[], tokenName: string, expiresInDays: number | null }>({ environments: [], tokenName: "", expiresInDays: null })
-const selectedRows = computed(() => rows.value.filter(row => row.included && !row.exists))
-const includesToken = computed(() => selectedRows.value.some(row => row.source === "serviceToken"))
-const canSubmit = computed(() => form.value.environments.length > 0 && selectedRows.value.length > 0 && (!includesToken.value || form.value.tokenName.trim().length >= 3))
+const isSubmitting = computed(() => projectStore.loading)
+const generatedRawToken = ref("")
+const generatedEnvironments = ref<Environment[]>([])
+const form = ref<{ environments: Environment[], tokenName: string, expiresInDays: number | null }>({
+  environments: [],
+  tokenName: "",
+  expiresInDays: null,
+})
+
+const canSubmit = computed(() => form.value.environments.length > 0 && form.value.tokenName.trim().length >= 3)
+
+function environmentPlaceholder(envs: Environment[]): string {
+  if (envs.length === 1) {
+    return envs[0] ?? ""
+  }
+  if (envs.length === 2) {
+    return `${envs[0]} or ${envs[1]}`
+  }
+  return `${envs.slice(0, -1).join(", ")}, or ${envs[envs.length - 1]}`
+}
+
+const secretRows = computed(() => (props.integration?.secrets ?? []).map((secret) => {
+  let value = ""
+  let placeholder = secret.placeholder || secret.description
+  if (secret.source === "projectId") {
+    value = props.projectId
+  }
+  else if (secret.source === "serviceToken") {
+    value = generatedRawToken.value
+  }
+  else if (secret.source === "environment") {
+    const envs = generatedEnvironments.value
+    value = envs.length === 1 ? envs[0]! : ""
+    if (envs.length > 1) {
+      placeholder = environmentPlaceholder(envs)
+    }
+  }
+
+  return { name: secret.name, value, placeholder }
+}))
+
+const generatedRows = computed(() => secretRows.value.filter(row => row.value))
+const manualRows = computed(() => secretRows.value.filter(row => !row.value))
+
+const copyIconKeys = [...new Set(INTEGRATIONS.flatMap(item => (item.secrets ?? []).map(secret => secret.name)))]
+const copyIcons = Object.fromEntries(copyIconKeys.map(key => [key, useActionIcon("ph:copy-bold")])) as Record<string, ReturnType<typeof useActionIcon>>
+const copyAllIcon = useActionIcon("ph:copy-bold")
 
 function toggleEnvironment(env: Environment) {
   const idx = form.value.environments.indexOf(env)
@@ -103,37 +152,25 @@ function toggleEnvironment(env: Environment) {
   }
 }
 
-function autoValueLabel(row: typeof rows.value[number]) {
-  if (row.source === "serviceToken") {
-    return "Generated on create"
-  }
-  if (row.source === "environment") {
-    return form.value.environments.join(", ") || "Select an environment"
-  }
-  return row.value
-}
-
-async function resetForm() {
+function resetForm() {
   const integration = props.integration
   form.value = {
     environments: [...(integration?.defaultEnvironments ?? ["PRODUCTION"])],
     tokenName: integration?.defaultTokenName ?? integration?.name ?? "",
     expiresInDays: null,
   }
-  rows.value = (integration?.secrets ?? []).map(secret => ({
-    name: secret.name,
-    description: secret.description,
-    placeholder: secret.placeholder,
-    source: secret.source,
-    value: secret.source === "projectId" ? props.projectId : "",
-    included: true,
-    exists: false,
-  }))
+  generatedRawToken.value = ""
+  generatedEnvironments.value = []
+}
 
-  const existingKeys = new Set((await secretsStore.getProjectSecrets(props.projectId)).map(secret => secret.key))
-  for (const row of rows.value) {
-    row.exists = existingKeys.has(row.name)
-    row.included = !row.exists
+async function copyValue(key: string, value: string) {
+  await copyIcons[key]?.triggerCopy(value)
+}
+
+async function copyAll() {
+  const text = generatedRows.value.map(row => `${row.name}=${row.value}`).join("\n")
+  if (text) {
+    await copyAllIcon.triggerCopy(text)
   }
 }
 
@@ -143,36 +180,22 @@ async function handleSubmit() {
   }
 
   const environments = [...form.value.environments]
-  let rawToken = ""
-
-  if (includesToken.value) {
-    const days = form.value.expiresInDays
-    const res = await projectStore.createProjectServiceToken(props.projectId, { name: form.value.tokenName.trim(), environment: environments, expiresInDays: days && Number(days) > 0 ? Number(days) : undefined })
-    rawToken = res.rawToken
-    emit("tokenCreated", rawToken)
+  const days = form.value.expiresInDays
+  const res = await projectStore.createProjectServiceToken(props.projectId, {
+    name: form.value.tokenName.trim(),
+    environment: environments,
+    expiresInDays: days && Number(days) > 0 ? Number(days) : undefined,
+  })
+  if (!res?.rawToken) {
+    return
   }
 
-  const valueFor = (row: typeof rows.value[number], env: Environment) => {
-    if (row.source === "serviceToken") {
-      return rawToken
-    }
-    if (row.source === "environment") {
-      return env
-    }
-    return row.value.trim() || `<${row.name}>`
-  }
-
-  await secretsStore.createProjectSecrets(props.projectId, selectedRows.value.map(row => ({
-    key: row.name,
-    description: row.description,
-    tags: [],
-    projectId: props.projectId,
-    values: environments.map(env => ({ environment: env, value: valueFor(row, env) })),
-  })))
-  emit("update:isOpen", false)
+  generatedRawToken.value = res.rawToken
+  generatedEnvironments.value = environments
+  emit("tokenCreated", { rawToken: res.rawToken, environments })
 }
 
-// Reset the form and reload existing keys every time the dialog opens
+// Reset form when dialog is opened
 watch(() => props.isOpen, (open) => {
   if (open) {
     resetForm()
