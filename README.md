@@ -3,6 +3,7 @@
     <img src="public/banner.png" alt="WindKeep" width="100%"/>
 </h1>
 
+[![CI](https://github.com/matimortari/windkeep/actions/workflows/ci.yml/badge.svg)](https://github.com/matimortari/windkeep/actions/workflows/ci.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=matimortari_windkeep&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=matimortari_windkeep)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=matimortari_windkeep&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=matimortari_windkeep)
 [![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=matimortari_windkeep&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=matimortari_windkeep)
