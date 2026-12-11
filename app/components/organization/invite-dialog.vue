@@ -36,7 +36,7 @@
           <button type="button" class="btn-ghost" @click="emit('update:isOpen', false)">
             {{ generatedInviteUrl ? "Close" : "Cancel" }}
           </button>
-          <button v-if="!generatedInviteUrl" type="submit" class="btn-success" :disabled="!email.trim()">
+          <button v-if="!generatedInviteUrl" type="submit" class="btn-primary" :disabled="!email.trim()">
             <icon name="ph:link-bold" size="20" />
             <span>Create & Copy Link</span>
           </button>

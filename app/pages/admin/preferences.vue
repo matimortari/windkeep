@@ -5,7 +5,7 @@
     class="container mx-auto min-w-0"
   >
     <TabSection title="Preferences">
-      <div v-for="(field, index) in userFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:navigation-group">
+      <div v-for="(field, index) in userFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:flex-row md:items-center md:gap-2">
         <header class="flex flex-col items-start justify-center gap-1 text-start">
           <h6>
             {{ field.label }}
@@ -82,7 +82,7 @@
     </TabSection>
 
     <TabSection title="Danger Zone">
-      <nav class="flex flex-col justify-between gap-4 py-4 md:navigation-group" aria-label="Delete Account">
+      <nav class="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center md:gap-2" aria-label="Delete Account">
         <header class="flex flex-col gap-1">
           <h6>
             Delete Account

@@ -36,7 +36,7 @@
             <td class="max-w-md overflow-visible!" :class="columns[2]?.class">
               <span class="group/tooltip relative inline-flex max-w-full">
                 <span class="truncate">{{ log.description || 'No description' }}</span>
-                <span class="card pointer-events-none absolute bottom-full left-0 z-50 w-max p-1! text-xs! opacity-0 transition-opacity group-hover/tooltip:opacity-100">
+                <span class="tooltip bottom-full left-0 z-50 group-hover/tooltip:translate-y-0 group-hover/tooltip:opacity-100">
                   {{ log.description || 'No description' }}
                 </span>
               </span>
@@ -44,7 +44,7 @@
             <td class="max-w-sm overflow-visible!" :class="columns[3]?.class">
               <span class="group/tooltip relative inline-flex max-w-full">
                 <span class="truncate">{{ log.user?.name || log.user?.email }}</span>
-                <span class="card pointer-events-none absolute bottom-full left-0 z-50 w-max p-1! text-xs! opacity-0 transition-opacity group-hover/tooltip:opacity-100">
+                <span class="tooltip bottom-full left-0 z-50 group-hover/tooltip:translate-y-0 group-hover/tooltip:opacity-100">
                   {{ log.user?.name || log.user?.email }}
                 </span>
               </span>
@@ -52,7 +52,7 @@
             <td class="max-w-sm overflow-visible!" :class="columns[4]?.class">
               <span class="group/tooltip relative inline-flex max-w-full">
                 <span class="truncate">{{ log.createdAt ? formatAuditDate(log.createdAt) : 'N/A' }}</span>
-                <span class="card pointer-events-none absolute bottom-full left-0 z-50 w-max p-1! text-xs! opacity-0 transition-opacity group-hover/tooltip:opacity-100">
+                <span class="tooltip bottom-full left-0 z-50 group-hover/tooltip:translate-y-0 group-hover/tooltip:opacity-100">
                   {{ log.createdAt ? formatAuditDate(log.createdAt) : 'N/A' }}
                 </span>
               </span>
@@ -62,11 +62,11 @@
           <tr v-if="expandedRows.has(log.id)" class="metadata-container cursor-pointer text-sm hover:bg-muted/20" @click="toggleRow(log.id)">
             <td :colspan="columns.length" class="max-w-4xl space-y-2">
               <div class="metadata-content flex flex-col items-start text-sm font-medium">
-                <div class="text-caption navigation-group">
+                <div class="navigation-group text-caption">
                   <span class="font-medium whitespace-nowrap">• User Agent:</span>
                   <span class="truncate">{{ log.ua || "unknown" }}</span>
                 </div>
-                <div class="text-caption navigation-group">
+                <div class="navigation-group text-caption">
                   <span class="font-medium whitespace-nowrap">•   IP:</span>
                   <span class="truncate">{{ log.ip || "unknown" }}</span>
                 </div>

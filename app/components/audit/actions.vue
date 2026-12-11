@@ -1,8 +1,8 @@
 <template>
-  <nav class="navigation-group w-full justify-end md:w-auto" aria-label="Audit Filters">
+  <nav class="navigation-group relative w-full justify-end md:w-auto" aria-label="Audit Filters">
     <AuditDatePicker v-model="dateFilter" @update:model-value="updateFilter('date', $event, false)" @apply="applyDateFilter" />
 
-    <div ref="actionDropdownRef" class="relative">
+    <div ref="actionDropdownRef" class="md:relative">
       <button type="button" class="btn" @click="isActionDropdownOpen = !isActionDropdownOpen">
         <span>{{ auditActions?.find((a: { value: string; label: string }) => a.value === currentAuditFilters.action)?.label || 'All Actions' }}</span>
         <icon name="ph:caret-down-bold" size="15" />
@@ -24,7 +24,7 @@
       </transition>
     </div>
 
-    <div ref="userDropdownRef" class="relative">
+    <div ref="userDropdownRef" class="md:relative">
       <button type="button" class="btn" @click="isUserDropdownOpen = !isUserDropdownOpen">
         <img v-if="selectedFilterUser?.image" :src="selectedFilterUser.image" alt="Avatar" class="size-5 rounded-full border">
         <span>{{ selectedFilterUser?.name || "All Users" }}</span>

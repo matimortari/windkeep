@@ -98,7 +98,7 @@
 
                 <div v-if="generatedSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-4 rounded-md border bg-muted/30 p-4">
                   <div v-for="row in generatedSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
-                    <div class="relative navigation-group min-w-0">
+                    <div class="navigation-group relative min-w-0">
                       <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
                       <span
                         v-if="row.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
@@ -107,8 +107,8 @@
                         <icon name="ph:info-bold" size="15" />
                       </span>
                       <span
-                        v-if="row.description" class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
-                        :class="openTooltipKey === `secret-${row.name}` ? 'opacity-100!' : ''"
+                        v-if="row.description" class="tooltip bottom-full left-0 z-10 max-w-full peer-hover/tip:translate-y-0 peer-hover/tip:opacity-100"
+                        :class="openTooltipKey === `secret-${row.name}` ? 'translate-y-0! opacity-100!' : ''"
                       >{{ row.description }}</span>
                       <button type="button" class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${row.name}`" @click="copyValue(row.name, row.value)">
                         <icon :name="copyIcons[row.name]?.icon.value || 'ph:copy-bold'" size="15" />
@@ -120,7 +120,7 @@
 
                 <ul v-if="manualSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-2">
                   <li v-for="row in manualSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
-                    <div class="relative navigation-group min-w-0">
+                    <div class="navigation-group relative min-w-0">
                       <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
                       <span
                         v-if="row.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
@@ -129,8 +129,8 @@
                         <icon name="ph:info-bold" size="15" />
                       </span>
                       <span
-                        v-if="row.description" class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
-                        :class="openTooltipKey === `secret-${row.name}` ? 'opacity-100!' : ''"
+                        v-if="row.description" class="tooltip bottom-full left-0 z-10 max-w-full peer-hover/tip:translate-y-0 peer-hover/tip:opacity-100"
+                        :class="openTooltipKey === `secret-${row.name}` ? 'translate-y-0! opacity-100!' : ''"
                       >{{ row.description }}</span>
                     </div>
                     <span class="text-caption min-w-0">{{ row.placeholder }}</span>
@@ -138,7 +138,7 @@
                 </ul>
 
                 <div class="mt-4 flex flex-col gap-2">
-                  <button type="button" class="btn-secondary w-fit" :disabled="!canManage" @click="isSecretsDialogOpen = true">
+                  <button type="button" class="btn-primary w-fit" :disabled="!canManage" @click="isSecretsDialogOpen = true">
                     <icon name="ph:key-bold" size="20" />
                     <span>Generate Token</span>
                   </button>
@@ -157,8 +157,8 @@
                     <icon name="ph:info-bold" size="15" />
                   </span>
                   <span
-                    class="card pointer-events-none absolute bottom-full left-0 z-10 w-max max-w-full p-1! text-xs! font-normal! tracking-normal! text-foreground! normal-case! opacity-0 transition-opacity peer-hover/tip:opacity-100"
-                    :class="openTooltipKey === 'snippet' ? 'opacity-100!' : ''"
+                    class="tooltip bottom-full left-0 z-10 max-w-full peer-hover/tip:translate-y-0 peer-hover/tip:opacity-100"
+                    :class="openTooltipKey === 'snippet' ? 'translate-y-0! opacity-100!' : ''"
                   >
                     {{ selected.snippetHint || "Copy this file into your repository." }}
                   </span>

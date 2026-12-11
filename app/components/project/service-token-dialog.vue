@@ -16,7 +16,7 @@
         </div>
 
         <footer class="flex justify-end">
-          <button type="button" class="btn-success" @click="emit('update:isOpen', false)">
+          <button type="button" class="btn-primary" @click="emit('update:isOpen', false)">
             Done
           </button>
         </footer>
@@ -60,7 +60,7 @@
           <button type="button" class="btn-ghost" @click="emit('update:isOpen', false)">
             Cancel
           </button>
-          <button type="submit" class="btn-success" :disabled="!canSubmit">
+          <button type="submit" class="btn-primary" :disabled="!canSubmit">
             <icon name="ph:arrow-right-bold" size="20" />
             <span>Generate</span>
           </button>

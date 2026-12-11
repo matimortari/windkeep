@@ -47,7 +47,7 @@
           <button type="button" class="btn-ghost" @click="emit('close')">
             Cancel
           </button>
-          <button type="button" class="btn-success" :disabled="!hasPreview" @click="handleSubmit">
+          <button type="button" class="btn-primary" :disabled="!hasPreview" @click="handleSubmit">
             Apply Changes
           </button>
         </div>

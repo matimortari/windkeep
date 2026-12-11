@@ -14,7 +14,7 @@
     </template>
 
     <div class="flex flex-col">
-      <div v-for="(field, index) in orgFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:navigation-group">
+      <div v-for="(field, index) in orgFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:flex-row md:items-center md:gap-2">
         <div class="flex flex-col items-start justify-center gap-1 text-start">
           <h6>
             {{ field.label }}
@@ -46,12 +46,12 @@
   </TabSection>
 
   <TabSection title="Danger Zone">
-    <nav v-if="isOwner" class="flex flex-col justify-between gap-4 border-b py-4 md:navigation-group" aria-label="Rotate Organization Encryption Key">
+    <nav v-if="isOwner" class="flex flex-col justify-between gap-4 border-b py-4 md:flex-row md:items-center md:gap-2" aria-label="Rotate Organization Encryption Key">
       <header class="flex min-w-0 flex-col gap-1 md:shrink-0">
         <h6 class="md:whitespace-nowrap">
           Rotate Organization Encryption Key
         </h6>
-        <p class="text-caption-danger">
+        <p class="text-caption">
           Existing secrets are re-encrypted automatically.
         </p>
       </header>
@@ -68,7 +68,7 @@
       </div>
     </nav>
 
-    <nav v-if="!isOwner" class="flex flex-col justify-between gap-4 border-b py-4 md:navigation-group" aria-label="Leave Organization">
+    <nav v-if="!isOwner" class="flex flex-col justify-between gap-4 border-b py-4 md:flex-row md:items-center md:gap-2" aria-label="Leave Organization">
       <header class="flex flex-col gap-1">
         <h6>
           Leave Organization
@@ -84,7 +84,7 @@
       </button>
     </nav>
 
-    <nav v-if="isOwner" class="flex flex-col justify-between gap-4 py-4 md:navigation-group" aria-label="Delete Organization">
+    <nav v-if="isOwner" class="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center md:gap-2" aria-label="Delete Organization">
       <header class="flex flex-col gap-1">
         <h6>
           Delete Organization

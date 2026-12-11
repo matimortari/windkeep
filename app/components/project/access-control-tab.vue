@@ -16,7 +16,7 @@
     <template #actions>
       <nav class="navigation-group w-full justify-end md:w-auto">
         <template v-if="canManage">
-          <button type="button" class="btn-secondary" @click="isTokenDialogOpen = true">
+          <button type="button" class="btn" @click="isTokenDialogOpen = true">
             <icon name="ph:key-bold" size="20" />
             <span>Create Token</span>
           </button>

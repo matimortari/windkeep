@@ -44,7 +44,7 @@
 
     <button
       v-if="hasPermission" type="button"
-      class="btn-secondary" aria-label="Bulk Edit"
+      class="btn" aria-label="Bulk Edit"
       :disabled="hasPendingChanges" @click="emit('openEditorDialog')"
     >
       <span class="hidden md:inline">Bulk Edit</span>
@@ -52,7 +52,7 @@
     </button>
 
     <div ref="exportDropdownRef" class="relative">
-      <button type="button" class="btn-secondary" :disabled="hasPendingChanges" @click="isExportDropdownOpen = !isExportDropdownOpen">
+      <button type="button" class="btn" :disabled="hasPendingChanges" @click="isExportDropdownOpen = !isExportDropdownOpen">
         <span class="hidden md:inline">Export</span>
         <icon name="ph:download-bold" size="20" />
       </button>

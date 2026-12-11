@@ -22,14 +22,13 @@
           <div class="accordion-panel">
             <form class="flex flex-col gap-2 p-2" @submit.prevent="handleCreateOrg">
               <input v-model="localOrg.name" placeholder="Organization Name" type="text">
+              <input v-model="localOrg.description" placeholder="Description (optional)" type="text">
               <div class="flex gap-2">
-                <input v-model="localOrg.description" placeholder="Description (optional)" type="text" class="flex-1">
-                <input v-model="localOrg.website" placeholder="Website (optional)" type="url" class="flex-1">
+                <input v-model="localOrg.website" placeholder="Website (optional)" type="url" class="min-w-0 flex-1">
+                <button type="submit" class="btn-primary shrink-0" :disabled="!localOrg.name">
+                  Create Organization
+                </button>
               </div>
-
-              <button type="submit" class="btn-primary w-full" :disabled="!localOrg.name">
-                Create Organization
-              </button>
             </form>
           </div>
         </div>
