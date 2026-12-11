@@ -29,13 +29,13 @@
 
           <div class="navigation-group shrink-0 gap-1">
             <button
-              type="button" class="btn-warning p-1! text-xs!"
+              type="button" class="btn-ghost p-1! text-xs!"
               :class="modelValue?.start ? '' : 'invisible'" :disabled="!modelValue?.start"
               @click="emit('update:modelValue', {})"
             >
               Clear range
             </button>
-            <button type="button" class="btn-info p-1! text-xs!" @click="handleApply">
+            <button type="button" class="btn-primary p-1! text-xs!" @click="handleApply">
               Apply
             </button>
           </div>

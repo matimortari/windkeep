@@ -32,7 +32,7 @@
             <span>Remove</span>
           </button>
           <template v-else>
-            <button v-if="member.role !== 'OWNER' && selectedRole !== member.role" type="button" class="btn-success" @click="handleUpdateRole">
+            <button v-if="member.role !== 'OWNER' && selectedRole !== member.role" type="button" class="btn-primary" @click="handleUpdateRole">
               <icon :name="saveIcon.icon.value" size="20" />
               <span>Save Role</span>
             </button>

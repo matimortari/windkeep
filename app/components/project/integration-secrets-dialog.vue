@@ -71,7 +71,7 @@
           <button type="button" class="btn-ghost" @click="emit('update:isOpen', false)">
             Cancel
           </button>
-          <button type="submit" class="btn-success" :disabled="!canSubmit || isSubmitting">
+          <button type="submit" class="btn-primary" :disabled="!canSubmit || isSubmitting">
             <icon :name="isSubmitting ? 'ph:circle-notch-bold' : 'ph:arrow-right-bold'" size="20" :class="isSubmitting ? 'animate-spin' : ''" />
             <span>Generate</span>
           </button>

@@ -50,7 +50,7 @@
           <button type="button" class="btn-ghost" @click="emit('close')">
             Cancel
           </button>
-          <button type="submit" class="btn-success">
+          <button type="submit" class="btn-primary">
             Save
           </button>
         </div>

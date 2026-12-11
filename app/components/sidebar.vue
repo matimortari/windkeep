@@ -13,7 +13,7 @@
     <nav class="flex flex-col gap-1 font-medium text-muted-foreground" aria-label="Organization Navigation">
       <button
         v-for="tab in ORGANIZATION_TABS" :key="tab.key"
-        type="button" class="group navigation-group border-l-2 border-transparent p-2 text-left text-sm transition-all hover:border-primary hover:text-foreground 2xl:text-base"
+        type="button" class="navigation-group group border-l-2 border-transparent p-2 text-left text-sm transition-all hover:border-primary hover:text-foreground 2xl:text-base"
         :class="{ 'border-primary! text-foreground!': isActiveOrgTab(tab.key) }" @click="selectOrgTab(tab.key)"
       >
         <icon :name="tab.icon" size="20" />

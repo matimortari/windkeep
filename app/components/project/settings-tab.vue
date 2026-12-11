@@ -14,7 +14,7 @@
     </template>
 
     <div class="flex flex-col">
-      <div v-for="(field, index) in projectFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:navigation-group">
+      <div v-for="(field, index) in projectFields" :key="index" class="flex flex-col justify-between gap-4 border-b py-4 last:border-b-0 md:flex-row md:items-center md:gap-2">
         <div class="flex flex-col items-start justify-center gap-1 text-start">
           <h6>
             {{ field.label }}
@@ -44,7 +44,7 @@
   </TabSection>
 
   <TabSection title="Danger Zone">
-    <nav v-if="isOwner(project?.id ?? '')" class="flex flex-col justify-between gap-4 border-b py-4 md:navigation-group" aria-label="Transfer Project Ownership">
+    <nav v-if="isOwner(project?.id ?? '')" class="flex flex-col justify-between gap-4 border-b py-4 md:flex-row md:items-center md:gap-2" aria-label="Transfer Project Ownership">
       <header class="flex flex-col gap-1">
         <h6>
           Transfer Ownership
@@ -99,7 +99,7 @@
       </div>
     </nav>
 
-    <nav v-if="canLeaveProject(project?.id ?? '')" class="flex flex-col justify-between gap-4 border-b py-4 md:navigation-group" aria-label="Leave Project">
+    <nav v-if="canLeaveProject(project?.id ?? '')" class="flex flex-col justify-between gap-4 border-b py-4 md:flex-row md:items-center md:gap-2" aria-label="Leave Project">
       <header class="flex flex-col gap-1">
         <h6>
           Leave Project
@@ -114,7 +114,7 @@
       </button>
     </nav>
 
-    <nav v-if="isOwner(project?.id ?? '')" class="flex flex-col justify-between gap-4 py-4 md:navigation-group" aria-label="Delete Project">
+    <nav v-if="isOwner(project?.id ?? '')" class="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center md:gap-2" aria-label="Delete Project">
       <header class="flex flex-col gap-1">
         <h6>
           Delete Project

@@ -74,7 +74,7 @@
         </p>
 
         <ul class="flex flex-col gap-2">
-          <li v-for="bullet in CLI_BULLETS" :key="bullet.description" class="text-caption navigation-group">
+          <li v-for="bullet in CLI_BULLETS" :key="bullet.description" class="navigation-group text-caption">
             <span class="text-primary">–</span>
             <span>{{ bullet.description }}</span>
           </li>
@@ -183,7 +183,7 @@
         <p class="max-w-sm text-center font-medium text-muted-foreground">
           WindKeep is completely free to use, open-source software. Get your team set up in minutes.
         </p>
-        <nuxt-link to="/sign-in" class="btn-secondary rounded-full!">
+        <nuxt-link to="/sign-in" class="btn-primary rounded-full!">
           <span class="font-semibold">Get Started Now</span>
           <icon name="ph:arrow-right-bold" size="20" />
         </nuxt-link>

@@ -36,7 +36,7 @@
               </li>
 
               <li>
-                <nuxt-link to="/onboarding" class="group navigation-group rounded-lg p-2 whitespace-nowrap hover:bg-muted/60" role="menuitem">
+                <nuxt-link to="/onboarding" class="navigation-group group rounded-lg p-2 whitespace-nowrap hover:bg-muted/60" role="menuitem">
                   <icon name="ph:plus-bold" size="20" class="text-primary transition-transform group-hover:scale-125" />
                   <span class="font-semibold">Create Organization</span>
                 </nuxt-link>
@@ -45,7 +45,7 @@
           </transition>
         </div>
 
-        <p class="hidden md:navigation-group">
+        <p class="hidden md:flex md:items-center md:gap-2">
           <span class="text-muted-foreground">/</span>
           <span v-if="currentPage && activeOrg" class="text-caption capitalize">{{ currentPage }}</span>
           <span v-else class="inline-block h-4 w-16 animate-pulse rounded-sm bg-muted" />

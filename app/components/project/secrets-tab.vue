@@ -40,7 +40,7 @@
     <button
       v-if="hasPermission" type="button"
       :class="{ 'border-secondary bg-secondary/5 text-secondary': isDragOver }"
-      class="group mt-4 flex w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-8 text-center text-muted-foreground transition-all hover:border-secondary hover:bg-primary/10 hover:text-secondary"
+      class="group mt-4 flex w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-8 text-center text-muted-foreground transition-all hover:border-secondary hover:bg-muted/40 hover:text-secondary"
       aria-label="Drop a .env file to open the raw editor" @dragenter.prevent="onDragEnter"
       @dragover.prevent @dragleave.prevent="onDragLeave"
       @drop.prevent="onDrop" @click="envFileInput?.click()"

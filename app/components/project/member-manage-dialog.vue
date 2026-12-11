@@ -53,7 +53,7 @@
           <template v-else>
             <button
               v-if="member.role !== 'OWNER' && hasChanges" type="button"
-              class="btn-success" :disabled="!canSave"
+              class="btn-primary" :disabled="!canSave"
               @click="handleSave"
             >
               <icon :name="saveIcon.icon.value" size="20" />
