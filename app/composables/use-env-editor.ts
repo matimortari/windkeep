@@ -40,7 +40,7 @@ export function formatEnvText(values: Record<string, string>): string {
     if (!/["'\\#\s]/.test(value)) {
       return `${key}=${value}`
     }
-    return `${key}="${value.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\r/g, "\\r")}"`
+    return `${key}="${value.replaceAll("\\", String.raw`\\`).replaceAll("\"", String.raw`\"`).replaceAll("\n", String.raw`\n`).replaceAll("\r", String.raw`\r`)}"`
   }).join("\n")
 }
 

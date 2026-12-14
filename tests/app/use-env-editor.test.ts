@@ -26,6 +26,12 @@ describe("formatEnvText / mergeEnvText", () => {
     expect(formatEnvText({ A: "1", B: "2" })).toBe("A=1\nB=2")
   })
 
+  it("round-trips values with line breaks, quotes, backslashes and spaces", () => {
+    const values = { PEM: "-----BEGIN KEY-----\nAB+/==\n-----END KEY-----\n", JSON: "{\"a\":\"x\\ny\"}", SPACED: "a # b", PLAIN: "abc" }
+    expect(formatEnvText(values)).toContain("PEM=\"-----BEGIN KEY-----\\nAB+/==\\n-----END KEY-----\\n\"")
+    expect(parseEnv(formatEnvText(values))).toEqual(values)
+  })
+
   it("merges incoming keys over existing text", () => {
     expect(mergeEnvText("A=1\nB=2", "B=9\nC=3")).toBe("A=1\nB=9\nC=3")
   })
