@@ -85,4 +85,11 @@ describe("updateSecretValueSchema", () => {
     expect(updateSecretValueSchema.safeParse({ value: "" }).success).toBe(false)
     expect(updateSecretValueSchema.parse({ value: "secret" })).toEqual({ value: "secret" })
   })
+
+  it("accepts multiline values up to 64 KB (PEM keys, service-account JSON)", () => {
+    const pem = `-----BEGIN PRIVATE KEY-----\n${"A".repeat(1700)}\n-----END PRIVATE KEY-----`
+    expect(updateSecretValueSchema.parse({ value: pem }).value).toBe(pem)
+    expect(updateSecretValueSchema.safeParse({ value: "x".repeat(65536) }).success).toBe(true)
+    expect(updateSecretValueSchema.safeParse({ value: "x".repeat(65537) }).success).toBe(false)
+  })
 })
