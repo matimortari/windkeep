@@ -13,7 +13,7 @@ const secretTagsSchema = z.array(z.string().trim().min(1, "Tag cannot be empty")
 
 const secretValuesSchema = z.array(z.object({
   environment: z.enum(["DEVELOPMENT", "STAGING", "PRODUCTION"]),
-  value: z.string().min(1, "Secret value is required").max(1000, "Secret value is too long"),
+  value: z.string().min(1, "Secret value is required").max(65536, "Secret value must be at most 64 KB"),
 })).min(1, "At least one environment value is required").max(3, "A secret can have at most one value per environment").superRefine((values, ctx) => {
   const seen = new Set<string>()
   for (const [index, entry] of values.entries()) {
@@ -52,10 +52,10 @@ export const updateSecretSchema = z.object({
 export const createSecretValueSchema = z.object({
   secretId: z.cuid2(),
   environment: z.enum(["DEVELOPMENT", "STAGING", "PRODUCTION"]),
-  value: z.string().min(1, "Secret value is required").max(1000, "Secret value is too long"),
+  value: z.string().min(1, "Secret value is required").max(65536, "Secret value must be at most 64 KB"),
 })
 
-export const updateSecretValueSchema = z.object({ value: z.string().min(1, "Secret value is required").max(1000, "Secret value is too long") })
+export const updateSecretValueSchema = z.object({ value: z.string().min(1, "Secret value is required").max(65536, "Secret value must be at most 64 KB") })
 
 export type CreateSecretInput = z.infer<typeof createSecretSchema>
 export type UpdateSecretInput = z.infer<typeof updateSecretSchema>

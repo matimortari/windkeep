@@ -293,16 +293,19 @@ function exportToEnv(env: string | null | undefined) {
     return { success: false, error: "Environment or project not specified" }
   }
 
-  const filteredSecrets = secrets.value.filter((s: Secret) => s.projectId === props.project?.id).map((s: Secret) => {
+  const values: Record<string, string> = {}
+  for (const s of secrets.value.filter((s: Secret) => s.projectId === props.project?.id)) {
     const value = s.values?.find((v: SecretValue) => v.environment.toLowerCase() === env.toLowerCase())?.value
-    return value ? `${s.key}="${value}"` : null
-  }).filter(Boolean).join("\n")
-  if (!filteredSecrets) {
+    if (value) {
+      values[s.key] = value
+    }
+  }
+  if (!Object.keys(values).length) {
     return { success: false, error: "No secrets found for this environment" }
   }
 
   const a = document.createElement("a")
-  a.href = URL.createObjectURL(new Blob([filteredSecrets], { type: "text/plain" }))
+  a.href = URL.createObjectURL(new Blob([`${formatEnvText(values)}\n`], { type: "text/plain" }))
   a.download = `.env.${env.toLowerCase()}`
   a.click()
   return { success: true }
