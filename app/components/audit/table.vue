@@ -22,7 +22,7 @@
       </thead>
 
       <tbody>
-        <template v-for="log in sortedLogs" :key="log.id">
+        <template v-for="log in sortedData" :key="log.id">
           <tr class="cursor-pointer hover:bg-muted/20" :aria-expanded="expandedRows.has(log.id)" @click="toggleRow(log.id)">
             <td :class="columns[0]?.class">
               <icon name="ph:caret-right-bold" size="15" class="hover:text-secondary" :class="expandedRows.has(log.id) ? 'rotate-90' : 'rotate-0'" />
@@ -90,7 +90,7 @@
 const orgStore = useOrgStore()
 const { auditLogs, auditActions, loading } = storeToRefs(orgStore)
 const expandedRows = ref<Set<string>>(new Set())
-const { sortedData: sortedLogs, toggleSort, getSortIconName } = useTableSort(auditLogs)
+const { sortedData, toggleSort, getSortIconName } = useTableSort(auditLogs)
 const copyMetadataActions = new Map<string, ReturnType<typeof useActionIcon>>()
 
 const columns = [
