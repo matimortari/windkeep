@@ -83,8 +83,8 @@
                   {{ ROLES.find(role => role.value === member.role)?.label }}
                 </td>
                 <td>
-                  <div v-if="member.environment?.length" class="flex flex-wrap items-center gap-1">
-                    <span v-for="env in member.environment" :key="env" class="rounded-full border border-muted/40 bg-muted/20 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{{ ENVIRONMENTS.find(e => e.value === env)?.label }}</span>
+                  <div v-if="member.environment?.length" class="flex flex-nowrap items-center gap-1">
+                    <span v-for="env in member.environment" :key="env" class="rounded-full border border-muted/40 bg-muted/20 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground">{{ ENVIRONMENTS.find(e => e.value === env)?.label }}</span>
                   </div>
                 </td>
                 <td class="w-24 text-end">
@@ -134,8 +134,8 @@
                 <td>
                   <div class="navigation-group">
                     <span class="truncate">{{ token.name }}</span>
-                    <div v-if="token.environment?.length" class="flex flex-wrap items-center gap-1">
-                      <span v-for="env in token.environment" :key="env" class="rounded-full border border-muted/40 bg-muted/20 px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    <div v-if="token.environment?.length" class="flex flex-nowrap items-center gap-1">
+                      <span v-for="env in token.environment" :key="env" class="rounded-full border border-muted/40 bg-muted/20 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
                         {{ ENVIRONMENTS.find(e => e.value === env)?.label }}
                       </span>
                     </div>
@@ -167,7 +167,7 @@
     <ProjectMemberManageDialog
       v-model:is-open="isMemberDialogOpen" :project-id="project?.id ?? ''"
       :member="selectedMember" :can-remove="isOwner(project?.id ?? '')"
-      @updated="projectStore.getProjects()"
+      @updated="projectStore.getProjects(); refreshTokens()"
     />
 
     <ProjectServiceTokenDialog v-model:is-open="isTokenDialogOpen" :project-id="project?.id ?? ''" @created="refreshTokens" />
@@ -183,19 +183,19 @@
 <script setup lang="ts">
 const route = useRoute()
 const slug = route.params.project
+const isAddDialogOpen = ref(false)
 const { user } = storeToRefs(useUserStore())
 const { orgMembers } = storeToRefs(useOrgStore())
 const projectStore = useProjectStore()
 const { projects, serviceTokens, isOwner, isAdmin } = storeToRefs(projectStore)
 const { confirm } = useUI()
-const project = computed(() => projects.value.find(p => p.slug === slug))
-const memberships = computed(() => project.value?.memberships ?? [])
-const canManage = computed(() => isOwner.value(project.value?.id ?? "") || isAdmin.value(project.value?.id ?? ""))
-const isAddDialogOpen = ref(false)
 const isMemberDialogOpen = ref(false)
 const isTokenDialogOpen = ref(false)
 const isIntegrationsSheetOpen = ref(false)
 const selectedMember = ref<ProjectMembership | null>(null)
+const project = computed(() => projects.value.find(p => p.slug === slug))
+const memberships = computed(() => project.value?.memberships ?? [])
+const canManage = computed(() => isOwner.value(project.value?.id ?? "") || isAdmin.value(project.value?.id ?? ""))
 
 const memberColumns = [
   { key: "user.name", label: "Member", class: "", sortable: true },

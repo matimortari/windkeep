@@ -34,7 +34,10 @@
           <div v-for="row in activeHistory.rows" :key="row.id" class="space-y-1 rounded-lg p-2">
             <div v-if="!row.isCurrent" class="flex items-center justify-between text-muted-foreground">
               <div class="navigation-group">
-                <img :src="row.changedBy?.image || ''" :alt="row.changedBy?.name || 'Unknown'" class="size-4 rounded-full border">
+                <img v-if="row.changedBy?.image" :src="row.changedBy.image" :alt="row.changedBy.name || 'Unknown'" class="size-5 rounded-full border">
+                <span v-else class="flex size-5 items-center justify-center rounded-full border" aria-hidden="true">
+                  <icon name="ph:user-bold" size="12" />
+                </span>
                 <span class="text-xs font-medium">{{ row.changedBy?.name || 'Unknown' }}</span>
               </div>
               <span class="text-xs">{{ formatChangedAt(row.changedAt!) }}</span>

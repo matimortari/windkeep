@@ -19,7 +19,7 @@
       </thead>
 
       <tbody>
-        <tr v-for="project in sortedProjects" :key="project.id" class="cursor-pointer hover:bg-muted/20" @click="$router.push({ path: `/admin/${project.slug}`, query: { t: 'secrets' } })">
+        <tr v-for="project in sortedData" :key="project.id" class="cursor-pointer hover:bg-muted/20" @click="$router.push({ path: `/admin/${project.slug}`, query: { t: 'secrets' } })">
           <td :class="columns[0]?.class">
             {{ project.name }}
           </td>
@@ -65,7 +65,7 @@ const props = defineProps<{
   projects: Project[]
 }>()
 
-const { sortedData: sortedProjects, toggleSort, getSortIconName } = useTableSort<Project>(toRef(props, "projects"))
+const { sortedData, toggleSort, getSortIconName } = useTableSort<Project>(toRef(props, "projects"))
 
 function openProjectSettings(project: Project) {
   navigateTo({ path: `/admin/${project.slug}`, query: { t: "settings" } })

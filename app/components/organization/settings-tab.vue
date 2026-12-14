@@ -106,6 +106,7 @@
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 const orgStore = useOrgStore()
+const projectStore = useProjectStore()
 const { activeOrg, isOwner } = storeToRefs(orgStore)
 const { confirm } = useUI()
 const orgFields = [
@@ -196,7 +197,7 @@ async function handleLeaveOrg() {
   }
 
   await orgStore.removeOrgMember(activeOrg.value.id, user.value.id)
-  await navigateTo("/onboarding")
+  await goToNextOrg()
 }
 
 async function handleDeleteOrg() {
@@ -208,5 +209,20 @@ async function handleDeleteOrg() {
   }
 
   await orgStore.deleteOrg(activeOrg.value.id)
+  await goToNextOrg()
+}
+
+async function goToNextOrg() {
+  await userStore.getUser()
+
+  const nextOrgId = user.value?.orgMemberships?.[0]?.orgId
+  if (!nextOrgId) {
+    await navigateTo("/onboarding")
+    return
+  }
+
+  await orgStore.getOrg(nextOrgId)
+  await Promise.all([userStore.getUser(), projectStore.getProjects()])
+  await navigateTo("/admin/organization")
 }
 </script>

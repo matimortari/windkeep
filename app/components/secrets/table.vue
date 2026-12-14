@@ -20,7 +20,7 @@
 
       <tbody>
         <tr
-          v-for="(secret, index) in sortedSecrets" :key="`${secret.key}-${index}`"
+          v-for="(secret, index) in sortedData" :key="`${secret.key}-${index}`"
           class="group hover:bg-muted/20" :class="getChangeConfig(secret.key)?.rowClass"
           :data-change-type="getChangeConfig(secret.key) ? props.pendingChanges.get(secret.key)?.type : 'none'"
         >
@@ -102,7 +102,7 @@ const openTooltipKey = ref<string | null>(null)
 const openTooltipEl = ref<HTMLElement | null>(null)
 const { isOwner, isAdmin } = storeToRefs(useProjectStore())
 const environments: Environment[] = ["DEVELOPMENT", "STAGING", "PRODUCTION"]
-const { sortedData: sortedSecrets, toggleSort, getSortIconName } = useTableSort<Secret>(toRef(props, "secrets"))
+const { sortedData, toggleSort, getSortIconName } = useTableSort<Secret>(toRef(props, "secrets"))
 useClickOutside(openTooltipEl, () => {
   openTooltipKey.value = null
   openTooltipEl.value = null
