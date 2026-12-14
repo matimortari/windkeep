@@ -329,18 +329,6 @@ export const useOrgStore = defineStore("org", () => {
     currentAuditFilters.value = { ...currentAuditFilters.value, ...newFilters, page: newFilters.page ?? 1 }
   }
 
-  async function nextPage(orgId: string) {
-    if (auditPagination.value?.hasNext) {
-      return await getAuditLogs(orgId, { ...currentAuditFilters.value, page: currentAuditFilters.value.page! + 1 })
-    }
-  }
-
-  async function prevPage(orgId: string) {
-    if (auditPagination.value?.hasPrev) {
-      return await getAuditLogs(orgId, { ...currentAuditFilters.value, page: Math.max(1, currentAuditFilters.value.page! - 1) })
-    }
-  }
-
   return {
     loading,
     organizations,
@@ -369,7 +357,5 @@ export const useOrgStore = defineStore("org", () => {
     revokeInvite,
     acceptInvite,
     updateFilters,
-    nextPage,
-    prevPage,
   }
 })
