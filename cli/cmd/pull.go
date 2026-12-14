@@ -51,6 +51,9 @@ Examples:
 		var lines []string
 		for _, secret := range secrets {
 			if value, ok := valueForEnv(secret, env); ok {
+				if strings.ContainsAny(value, "\"'\\# \t\n\r") {
+					value = `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`).Replace(value) + `"`
+				}
 				lines = append(lines, secret.Key+"="+value)
 			}
 		}

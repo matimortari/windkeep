@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/matimortari/windkeep/cli/api"
@@ -68,9 +69,14 @@ Examples:
 				continue
 			}
 
-			key, value = strings.TrimSpace(key), strings.TrimSpace(value)
+			key = strings.Trim(regexp.MustCompile(`[^A-Z0-9]+`).ReplaceAllString(strings.ToUpper(strings.TrimSpace(key)), "_"), "_")
+			value = strings.TrimSpace(value)
 			if len(value) >= 2 && (value[0] == '"' || value[0] == '\'') && value[len(value)-1] == value[0] {
-				value = value[1 : len(value)-1]
+				if value[0] == '"' {
+					value = strings.NewReplacer(`\\`, `\`, `\"`, `"`, `\n`, "\n", `\r`, "\r").Replace(value[1 : len(value)-1])
+				} else {
+					value = value[1 : len(value)-1]
+				}
 			}
 			if key != "" {
 				entries = append(entries, parsedEntry{key, value})

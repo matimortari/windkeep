@@ -19,7 +19,10 @@ export function parseEnv(text: string): Record<string, string> {
 
     const key = match[1]?.trim() ?? ""
     let value = match[2]?.trim() ?? ""
-    if ((value.startsWith("\"") && value.endsWith("\"")) || (value.startsWith("'") && value.endsWith("'"))) {
+    if (value.length >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+      value = value.slice(1, -1).replace(/\\(["\\nr])/g, (_, c: string) => c === "n" ? "\n" : c === "r" ? "\r" : c)
+    }
+    else if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
       value = value.slice(1, -1)
     }
 
@@ -33,13 +36,14 @@ export function parseEnv(text: string): Record<string, string> {
 }
 
 export function formatEnvText(values: Record<string, string>): string {
-  return Object.entries(values).map(([key, value]) => `${key}=${value}`).join("\n")
+  return Object.entries(values).map(([key, value]) => {
+    if (!/["'\\#\s]/.test(value)) {
+      return `${key}=${value}`
+    }
+    return `${key}="${value.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\n/g, "\\n").replace(/\r/g, "\\r")}"`
+  }).join("\n")
 }
 
-/**
- * Merges incoming .env keys into existing text.
- * Incoming keys win on conflict, missing keys are kept.
- */
 export function mergeEnvText(existing: string, incoming: string): string {
   return formatEnvText({ ...parseEnv(existing), ...parseEnv(incoming) })
 }

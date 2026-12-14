@@ -42,7 +42,12 @@
 
       <div v-for="env in ENVIRONMENTS" :key="env.value" class="flex flex-col items-start gap-1">
         <label :for="env.value" class="text-xs font-medium">{{ env.label }}</label>
-        <input :id="env.value" v-model="form.values[env.value]" type="text">
+        <!-- Text area for allowing multiline values -->
+        <textarea
+          :id="env.value" v-model="form.values[env.value]"
+          rows="1" spellcheck="false"
+          autocomplete="off" class="field-sizing-content max-h-48 w-full resize-y font-mono text-sm"
+        />
       </div>
 
       <footer class="flex flex-row items-center justify-end">
