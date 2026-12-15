@@ -134,8 +134,7 @@ export const useSecretsStore = defineStore("secrets", () => {
           }, true)
         }
         else if (change.type === "update" && change.secret.id) {
-          const { values, ...data } = change.secret
-          await updateProjectSecret(projectId, change.secret.id, { description: data.description || "", tags: data.tags || undefined, values: values || [] }, true)
+          await updateProjectSecret(projectId, change.secret.id, buildSecretUpdate(change.secret, change.originalSecret), true)
         }
         else if (change.type === "delete" && change.secret.id) {
           await deleteProjectSecret(projectId, change.secret.id, true)

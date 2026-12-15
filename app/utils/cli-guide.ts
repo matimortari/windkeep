@@ -386,6 +386,7 @@ const SECRETS_CONTENT: CliSection[] = [
       { label: "Flags", code: "-e, --env", description: "Environment (dev, staging, or prod – defaults to development)." },
       { label: "Flags", code: "-p, --project", description: "Override the active project by slug." },
       { label: "Flags", code: "-v, --verbose", description: "Print injected secret keys before running (values are never shown)." },
+      { label: "Flags", code: "--allow-empty", description: "Run even if the environment has no secrets (by default this is an error)." },
     ],
     code: [{
       command: [

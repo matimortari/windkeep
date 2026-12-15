@@ -13,6 +13,12 @@ import (
 
 var pushEnv string
 
+var (
+	exportPrefix  = regexp.MustCompile(`^export\s+`)
+	quotedValue   = regexp.MustCompile(`^\s*("(?:[^"\\]|\\.)*"|'[^']*')\s*(?:#.*)?$`)
+	inlineComment = regexp.MustCompile(`\s#.*$`)
+)
+
 var pushCmd = &cobra.Command{
 	Use:   "push [INPUT_FILE]",
 	Short: "Push secrets from a local file to WindKeep",
@@ -63,20 +69,27 @@ Examples:
 				continue
 			}
 
-			key, value, ok := strings.Cut(line, "=")
+			key, value, ok := strings.Cut(exportPrefix.ReplaceAllString(line, ""), "=")
 			if !ok {
 				ui.PrintWarning("Skipping line %d: invalid format (expected KEY=VALUE)", lineNum)
 				continue
 			}
 
 			key = strings.Trim(regexp.MustCompile(`[^A-Z0-9]+`).ReplaceAllString(strings.ToUpper(strings.TrimSpace(key)), "_"), "_")
+			rawValue := value
 			value = strings.TrimSpace(value)
+			if m := quotedValue.FindStringSubmatch(rawValue); m != nil {
+				value = m[1]
+			}
 			if len(value) >= 2 && (value[0] == '"' || value[0] == '\'') && value[len(value)-1] == value[0] {
 				if value[0] == '"' {
 					value = strings.NewReplacer(`\\`, `\`, `\"`, `"`, `\n`, "\n", `\r`, "\r").Replace(value[1 : len(value)-1])
 				} else {
 					value = value[1 : len(value)-1]
 				}
+			} else {
+				// Only a "#" preceded by whitespace starts a comment, so values like "a#b" are kept
+				value = strings.TrimSpace(inlineComment.ReplaceAllString(rawValue, ""))
 			}
 			if key != "" {
 				entries = append(entries, parsedEntry{key, value})
@@ -106,7 +119,7 @@ Examples:
 				ui.PrintWarning("Skipping '%s' (already exists – use --overwrite to update)", entry.key)
 				skipped++
 			case exists:
-				req := api.UpdateSecretRequest{Values: mergeSecretValues(existingSecret.Values, values)}
+				req := api.UpdateSecretRequest{Values: values}
 				if _, err := client.UpdateSecret(project.ID, existingSecret.ID, req); err != nil {
 					ui.PrintWarning("Failed to update '%s': %v", entry.key, err)
 					skipped++
