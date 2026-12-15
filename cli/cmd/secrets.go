@@ -196,7 +196,7 @@ Examples:
 		}
 
 		req := api.UpdateSecretRequest{
-			Values: mergeSecretValues(found.Values, values),
+			Values: values,
 		}
 		if description != "" {
 			req.Description = &description

@@ -176,20 +176,3 @@ func buildSecretValues(dev, staging, prod string) []api.SecretValueInput {
 	}
 	return values
 }
-
-// mergeSecretValues overlays updates onto existing values per environment, so the
-// server receives the full set and untouched environments keep their values.
-func mergeSecretValues(existing []api.SecretValue, updates []api.SecretValueInput) []api.SecretValueInput {
-	merged := make(map[api.Environment]string, len(existing))
-	for _, v := range existing {
-		merged[v.Environment] = v.Value
-	}
-	for _, v := range updates {
-		merged[v.Environment] = v.Value
-	}
-	result := make([]api.SecretValueInput, 0, len(merged))
-	for env, val := range merged {
-		result = append(result, api.SecretValueInput{Environment: env, Value: val})
-	}
-	return result
-}

@@ -1,3 +1,5 @@
+import type { UpdateSecretInput } from "#shared/schemas/secret-schema"
+
 const PREVIEW_CONFIG = {
   added: { icon: "ph:plus-bold", class: "bg-success/10 text-success" },
   updated: { icon: "ph:pencil-bold", class: "bg-warning/10 text-warning" },
@@ -12,18 +14,23 @@ export function parseEnv(text: string): Record<string, string> {
       continue
     }
 
-    const match = trimmed.match(/^([^=]+)=(.*)$/)
+    const match = trimmed.replace(/^export\s+/, "").match(/^([^=]+)=(.*)$/)
     if (!match) {
       continue
     }
 
     const key = match[1]?.trim() ?? ""
-    let value = match[2]?.trim() ?? ""
+    const rawValue = match[2] ?? ""
+    const quoted = rawValue.match(/^\s*("(?:[^"\\]|\\.)*"|'[^']*')\s*(?:#.*)?$/)?.[1]
+    let value = quoted ?? rawValue.trim()
     if (value.length >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
       value = value.slice(1, -1).replace(/\\(["\\nr])/g, (_, c: string) => c === "n" ? "\n" : c === "r" ? "\r" : c)
     }
     else if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) {
       value = value.slice(1, -1)
+    }
+    else {
+      value = rawValue.replace(/\s#.*$/, "").trim()
     }
 
     const normalizedKey = normalizeKey(key)
@@ -126,6 +133,23 @@ export function buildSecretChangesFromEnv(projectId: string, secrets: Secret[], 
   const removed = Object.keys(current).filter(key => !(key in nextValues)).map(key => ({ key, environment: env }))
 
   return { upserted, removed }
+}
+
+/**
+ * Builds the update payload with only what changed, so that a save never overwrites a teammate's changes to other environments.
+ */
+export function buildSecretUpdate(secret: Secret, original?: Secret): UpdateSecretInput {
+  const originalValues = new Map((original?.values ?? []).map(v => [v.environment, v.value]))
+  const currentEnvironments = new Set((secret.values ?? []).map(v => v.environment))
+  const values = (secret.values ?? []).filter(v => v.value !== originalValues.get(v.environment)).map(v => ({ environment: v.environment, value: v.value }))
+  const removedEnvironments = [...originalValues.keys()].filter(environment => !currentEnvironments.has(environment))
+
+  return {
+    ...((secret.description ?? "") !== (original?.description ?? "") ? { description: secret.description ?? "" } : {}),
+    ...(JSON.stringify(secret.tags ?? []) !== JSON.stringify(original?.tags ?? []) ? { tags: secret.tags ?? [] } : {}),
+    ...(values.length ? { values } : {}),
+    ...(removedEnvironments.length ? { removedEnvironments } : {}),
+  }
 }
 
 export function useEnvEditor(options: { secrets: MaybeRefOrGetter<Secret[]>, projectId: MaybeRefOrGetter<string> }) {

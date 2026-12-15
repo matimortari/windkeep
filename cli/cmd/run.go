@@ -29,7 +29,8 @@ windkeep flags must come before the command name:
 Flags:
   -e, --env      Environment (dev/development, staging, prod/production) [default: development]
   -p, --project  Project slug (overrides active project)
-  -v, --verbose  Show injected secret keys before running`,
+  -v, --verbose  Show injected secret keys before running
+      --allow-empty  Run even if the environment has no secrets`,
 	// DisableFlagParsing passes ALL args to RunE unmodified, so flags like
 	// --version or --inspect in the child command are never intercepted by Cobra.
 	DisableFlagParsing: true,
@@ -37,6 +38,7 @@ Flags:
 		environment := "development"
 		projectSlug := ""
 		verbose := false
+		allowEmpty := false
 
 		i := 0
 		for i < len(args) {
@@ -62,6 +64,8 @@ Flags:
 				projectSlug = args[i]
 			case "-v", "--verbose":
 				verbose = true
+			case "--allow-empty":
+				allowEmpty = true
 			case "-h", "--help":
 				return cmd.Help()
 			default:
@@ -109,6 +113,9 @@ Flags:
 		}
 
 		if len(envVars) == 0 {
+			if !allowEmpty {
+				return fmt.Errorf("no secrets found for %s environment in project '%s' – use --allow-empty to run anyway", string(env), project.Name)
+			}
 			ui.PrintWarning("No secrets found for %s environment in project '%s'", string(env), project.Name)
 		} else if verbose {
 			ui.PrintInfo("Project: %s  •  Env: %s  •  Injecting %d secret(s)",
