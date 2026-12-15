@@ -24,17 +24,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: `Transfer ownership or delete these organizations first: ${orphanedOrgs.join(", ")}` })
   }
 
-  // Delete solo-owned orgs, which will cascade delete projects and memberships
+  // Delete solo-owned orgs (cascades to projects and memberships) and the user in a single transaction
   const soloOwnedOrgs = accountData.orgMemberships.filter(m => m.org._count.memberships === 1).map(m => m.org.id)
-  if (soloOwnedOrgs.length > 0) {
-    await db.organization.deleteMany({ where: { id: { in: soloOwnedOrgs } } })
-  }
+  await db.$transaction([
+    db.organization.deleteMany({ where: { id: { in: soloOwnedOrgs } } }),
+    db.user.delete({ where: { id: sessionUser.id } }),
+  ])
   if (accountData.image) {
-    await deleteFile(accountData.image)
+    await deleteFile(accountData.image).catch(err => console.error("Failed to delete avatar:", err))
   }
 
-  // Delete the user (cascade will handle related records) and revoke the session
-  await db.user.delete({ where: { id: sessionUser.id } })
   await destroyAuthenticatedSession(event)
   await deleteCached(CacheKeys.userData(sessionUser.id))
 

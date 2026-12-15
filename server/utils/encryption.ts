@@ -33,8 +33,8 @@ function unwrapOrgKey(wrappedKey: string): Buffer {
   return Buffer.from(decryptWithKey(wrappedKey, crypto.createHash("sha256").update(process.env.ENCRYPTION_KEY!).digest()), "hex")
 }
 
-export async function getOrgDataKey(orgId: string): Promise<Buffer> {
-  const [org] = await db.$queryRaw<{ wrappedEncryptionKey: string | null }[]>`SELECT "wrappedEncryptionKey" FROM "Organization" WHERE id = ${orgId} FOR SHARE`
+export async function getOrgDataKey(orgId: string, tx: Pick<typeof db, "$queryRaw"> = db): Promise<Buffer> {
+  const [org] = await tx.$queryRaw<{ wrappedEncryptionKey: string | null }[]>`SELECT "wrappedEncryptionKey" FROM "Organization" WHERE id = ${orgId} FOR SHARE`
   if (!org?.wrappedEncryptionKey) {
     throw new Error("Organization encryption key not found")
   }
@@ -68,5 +68,5 @@ export async function rotateOrganizationKey(orgId: string) {
       ...historyValues.map(h => tx.secretValueHistory.update({ where: { id: h.id }, data: { value: encryptWithKey(decryptWithKey(h.value, oldKey), newKey) } })),
       tx.organization.update({ where: { id: orgId }, data: { wrappedEncryptionKey: wrapOrgKey(newKey), encryptionKeyVersion: org.encryptionKeyVersion + 1, encryptionKeyUpdatedAt: new Date() } }),
     ])
-  }, { isolationLevel: "Serializable", timeout: Math.min(300_000, Math.max(15_000, (secretCount + historyCount) * 50 + 15_000)) })
+  }, { timeout: Math.min(300_000, Math.max(15_000, (secretCount + historyCount) * 50 + 15_000)) })
 }

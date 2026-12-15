@@ -112,8 +112,13 @@ export async function generateSlug(base: string, orgId: string): Promise<string>
   }
 
   cleaned = cleaned.slice(start, end).substring(0, 50)
+  if (!cleaned) {
+    return crypto.randomUUID().replaceAll("-", "").slice(0, 12)
+  }
+
   for (let attempt = 0; attempt < 10; attempt++) {
-    const slug = attempt === 0 ? cleaned : `${cleaned}-${crypto.randomUUID().slice(0, 6)}`
+    const RESERVED_SLUGS = new Set(["organization", "preferences"])
+    const slug = attempt === 0 && !RESERVED_SLUGS.has(cleaned) ? cleaned : `${cleaned}-${crypto.randomUUID().slice(0, 6)}`
     const exists = await db.project.findUnique({ where: { slug_orgId: { slug, orgId } }, select: { id: true } })
     if (!exists) {
       return slug

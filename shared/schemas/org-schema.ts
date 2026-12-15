@@ -26,7 +26,7 @@ export const getAuditLogsSchema = z.object({
 
 export const updateOrgMemberRoleSchema = z.object({ role: z.enum(["ADMIN", "MEMBER"]) })
 export const removeOrgMemberSchema = z.object({ orgId: z.cuid2(), userId: z.cuid2() })
-export const createInviteSchema = z.object({ orgId: z.cuid2(), email: z.email("Invalid email address"), role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER") })
+export const createInviteSchema = z.object({ orgId: z.cuid2(), email: z.string().trim().toLowerCase().pipe(z.email("Invalid email address")), role: z.enum(["ADMIN", "MEMBER"]).default("MEMBER") })
 export const acceptInviteSchema = z.object({ token: z.string().trim().min(1, "Invitation token is required") })
 export const transferOwnershipSchema = z.object({ newOwnerId: z.cuid2() })
 

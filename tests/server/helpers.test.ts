@@ -172,6 +172,12 @@ describe("generateSlug", () => {
     const fallback = await generateSlug("---Name---", "org-1")
     expect(fallback).toMatch(/^[a-f0-9]{12}$/)
   })
+
+  it("never returns an empty or reserved slug", async () => {
+    db.project.findUnique.mockResolvedValue(null)
+    await expect(generateSlug("日本語", "org-1")).resolves.toMatch(/^[a-f0-9]{12}$/)
+    await expect(generateSlug("Organization", "org-1")).resolves.toMatch(/^organization-[a-f0-9]{6}$/)
+  })
 })
 
 describe("requireRole", () => {

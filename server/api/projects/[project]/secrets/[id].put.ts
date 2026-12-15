@@ -27,7 +27,6 @@ export default defineEventHandler(async (event) => {
   }
 
   const orgId = existingSecret.project.orgId
-  const key = await getOrgDataKey(orgId)
   const updateData: any = {}
   if (result.data.description !== undefined) {
     updateData.description = result.data.description
@@ -38,16 +37,18 @@ export default defineEventHandler(async (event) => {
 
   const valueChanges: string[] = []
 
-  const updatedSecret = await db.$transaction(async (tx) => {
-    if (result.data.values && Array.isArray(result.data.values)) {
-      const incomingEnvironments = result.data.values.map(val => val.environment)
-      const valuesToDelete = await tx.secretValue.findMany({ where: { secretId, environment: { notIn: incomingEnvironments } } })
+  const { key, updatedSecret } = await db.$transaction(async (tx) => {
+    const key = await getOrgDataKey(orgId, tx)
+    if (result.data.removedEnvironments?.length) {
+      const valuesToDelete = await tx.secretValue.findMany({ where: { secretId, environment: { in: result.data.removedEnvironments } } })
       for (const valToDelete of valuesToDelete) {
         valueChanges.push(valToDelete.environment)
         await tx.secretValueHistory.deleteMany({ where: { secretValueId: valToDelete.id } })
         await tx.secretValue.delete({ where: { id: valToDelete.id } })
       }
+    }
 
+    if (result.data.values) {
       for (const val of result.data.values) {
         if (!val.environment || val.value === undefined) {
           continue
@@ -72,11 +73,13 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    return await tx.secret.update({
+    const updatedSecret = await tx.secret.update({
       where: { id: secretId },
       data: updateData,
       include: { values: true, project: { select: { id: true, name: true, org: { select: { id: true, name: true } } } } },
     })
+
+    return { key, updatedSecret }
   })
 
   const metadata: Record<string, unknown> = { secretId: updatedSecret.id, secretKey: updatedSecret.key }
@@ -137,7 +140,7 @@ defineRouteMeta({
               tags: { type: "array", items: { type: "string" }, description: "Secret tags (optional)" },
               values: {
                 type: "array",
-                description: "Full desired state. Environments omitted from this array will be deleted",
+                description: "Values to set. Environments omitted from this array keep their current value",
                 items: {
                   type: "object",
                   required: ["environment", "value"],
@@ -146,6 +149,11 @@ defineRouteMeta({
                     value: { type: "string", description: "Secret value(s)" },
                   },
                 },
+              },
+              removedEnvironments: {
+                type: "array",
+                description: "Environments whose value should be deleted",
+                items: { type: "string", enum: ["DEVELOPMENT", "STAGING", "PRODUCTION"] },
               },
             },
           },

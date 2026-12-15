@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Ensure the target email is not already a member of the organization
-  const userExists = await db.user.findUnique({ where: { email: result.data.email } })
+  const userExists = await db.user.findFirst({ where: { email: { equals: result.data.email, mode: "insensitive" } } })
   if (userExists) {
     const activeMember = await db.orgMembership.findUnique({ where: { userId_orgId: { userId: userExists.id, orgId } } })
     if (activeMember) {
