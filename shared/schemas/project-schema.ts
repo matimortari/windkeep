@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+export const RESERVED_SLUGS = new Set(["organization", "preferences"])
+
 export const createProjectSchema = z.object({
   name: z
     .string()
@@ -25,6 +27,7 @@ export const updateProjectSchema = z.object({
     .min(3, "Slug must be at least 3 characters")
     .max(50, "Slug must be at most 50 characters")
     .regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens")
+    .refine(val => !RESERVED_SLUGS.has(val), { message: "This slug is reserved" })
     .optional(),
   description: z.string().trim().max(255, "Description must be at most 255 characters").nullable().optional(),
   website: z.url("Website must be a valid URL").max(255, "Website URL must be at most 255 characters").nullable().optional(),

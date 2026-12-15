@@ -47,6 +47,7 @@ export const updateSecretSchema = z.object({
   description: z.string().max(255, "Description must be at most 255 characters").transform(val => val.trim()).optional().nullable(),
   tags: secretTagsSchema.optional(),
   values: secretValuesSchema.optional(),
+  removedEnvironments: z.array(z.enum(["DEVELOPMENT", "STAGING", "PRODUCTION"])).max(3).optional(),
 })
 
 export const createSecretValueSchema = z.object({

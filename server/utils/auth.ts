@@ -8,7 +8,7 @@ export async function handleOAuthUser(event: H3Event, userData: OAuthUserData) {
 
   const account = await db.account.findUnique({
     where: { provider_providerAccountId: { provider, providerAccountId } },
-    select: { user: { select: { id: true, email: true, name: true, image: true, apiToken: true, apiTokenExpiresAt: true } } },
+    select: { user: { select: { id: true, email: true, name: true, image: true } } },
   })
 
   let sessionUser: User | null = account?.user ? { ...account.user, image: account.user.image ?? defaultAvatar } : null
@@ -19,7 +19,7 @@ export async function handleOAuthUser(event: H3Event, userData: OAuthUserData) {
 
     const existingUser = await db.user.findFirst({
       where: { email: { equals: email, mode: "insensitive" } },
-      select: { id: true, email: true, name: true, image: true, apiToken: true, apiTokenExpiresAt: true },
+      select: { id: true, email: true, name: true, image: true },
     })
     if (existingUser) {
       await db.account.create({ data: { userId: existingUser.id, provider, providerAccountId } })
@@ -35,7 +35,7 @@ export async function handleOAuthUser(event: H3Event, userData: OAuthUserData) {
           apiTokenExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
           accounts: { create: { provider, providerAccountId } },
         },
-        select: { id: true, email: true, name: true, image: true, apiToken: true, apiTokenExpiresAt: true },
+        select: { id: true, email: true, name: true, image: true },
       })
       sessionUser = { ...newUser, image: newUser.image ?? defaultAvatar }
     }

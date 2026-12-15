@@ -28,14 +28,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const secretData: any = { key: result.data.key, description: result.data.description, tags: result.data.tags || [], projectId }
-  const key = await getOrgDataKey(project.orgId)
-  if (result.data.values && Array.isArray(result.data.values)) {
-    secretData.values = { create: result.data.values.map((val: any) => ({ environment: val.environment, value: encryptWithKey(val.value, key), changedBy: sessionUser.id })) }
-  }
+  const { key, secret } = await db.$transaction(async (tx) => {
+    const key = await getOrgDataKey(project.orgId, tx)
+    if (result.data.values && Array.isArray(result.data.values)) {
+      secretData.values = { create: result.data.values.map((val: any) => ({ environment: val.environment, value: encryptWithKey(val.value, key), changedBy: sessionUser.id })) }
+    }
 
-  const secret = await db.secret.create({
-    data: secretData,
-    include: { values: true, project: { select: { id: true, name: true, org: { select: { id: true, name: true } } } } },
+    const secret = await tx.secret.create({
+      data: secretData,
+      include: { values: true, project: { select: { id: true, name: true, org: { select: { id: true, name: true } } } } },
+    })
+
+    return { key, secret }
   })
 
   await createAuditLog({

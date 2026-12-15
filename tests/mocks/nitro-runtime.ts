@@ -24,7 +24,7 @@ export const CacheKeys = {
 }
 
 export const db = {
-  user: { findFirst: vi.fn() },
+  user: { findFirst: vi.fn(), findUnique: vi.fn() },
   project: { findUnique: vi.fn() },
   orgMembership: { findUnique: vi.fn(), findMany: vi.fn() },
   projectMembership: { findUnique: vi.fn(), findMany: vi.fn() },
@@ -45,6 +45,7 @@ export function resetNitroMocks() {
   createAuthenticatedSession.mockReset()
   destroyAuthenticatedSession.mockReset()
   db.user.findFirst.mockReset()
+  db.user.findUnique.mockReset()
   db.project.findUnique.mockReset()
   db.orgMembership.findUnique.mockReset()
   db.orgMembership.findMany.mockReset()

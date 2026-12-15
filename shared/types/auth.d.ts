@@ -4,8 +4,6 @@ declare module "#auth-utils" {
     email: string
     name: string
     image?: string | null
-    apiToken?: string | null
-    apiTokenExpiresAt?: Date | string | null
   }
 
   interface UserSession {

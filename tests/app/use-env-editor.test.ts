@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildEnvPreview, buildEnvText, buildSecretChangesFromEnv, formatEnvText, getEnvValues, mergeEnvText, mergeSecretValues, parseEnv, useEnvEditor } from "../../app/composables/use-env-editor"
+import { buildEnvPreview, buildEnvText, buildSecretChangesFromEnv, buildSecretUpdate, formatEnvText, getEnvValues, mergeEnvText, mergeSecretValues, parseEnv, useEnvEditor } from "../../app/composables/use-env-editor"
 
 function secret(key: string, values: { environment: Environment, value: string }[]): Secret {
   return { key, values } as Secret
@@ -18,6 +18,18 @@ EMPTY=
       API_KEY_2: "quoted",
       EMPTY: "",
     })
+  })
+
+  it("supports the export prefix and inline comments", () => {
+    expect(parseEnv(`
+export FOO=bar
+PLAIN=value # comment
+QUOTED="a # b" # comment
+SINGLE='c' # comment
+HASH=a#b
+COLOR=#fff
+BLANK= # comment
+`)).toEqual({ FOO: "bar", PLAIN: "value", QUOTED: "a # b", SINGLE: "c", HASH: "a#b", COLOR: "#fff", BLANK: "" })
   })
 })
 
@@ -83,6 +95,15 @@ describe("buildSecretChangesFromEnv", () => {
     expect(removed).toEqual([{ key: "REMOVE", environment: "DEVELOPMENT" }])
     expect(upserted.map(s => s.key).sort()).toEqual(["ADD", "UPDATE"])
     expect(upserted.find(s => s.key === "ADD")).toMatchObject({ projectId: "project-1", values: [{ environment: "DEVELOPMENT", value: "fresh" }] })
+  })
+})
+
+describe("buildSecretUpdate", () => {
+  const original = secret("KEY", [{ environment: "DEVELOPMENT", value: "dev" }, { environment: "STAGING", value: "stg" }, { environment: "PRODUCTION", value: "prod" }])
+
+  it("sends only the environments that changed", () => {
+    const edited = secret("KEY", [{ environment: "DEVELOPMENT", value: "new" }, { environment: "PRODUCTION", value: "prod" }])
+    expect(buildSecretUpdate(edited, original)).toEqual({ values: [{ environment: "DEVELOPMENT", value: "new" }], removedEnvironments: ["STAGING"] })
   })
 })
 
