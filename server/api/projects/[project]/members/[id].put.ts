@@ -18,7 +18,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: result.error.issues[0]?.message ?? "Invalid input" })
   }
 
-  const targetMembership = await db.projectMembership.findUnique({ where: { userId_projectId: { userId: memberId, projectId } } })
+  const targetMembership = await db.projectMembership.findUnique({
+    where: { userId_projectId: { userId: memberId, projectId } },
+    include: { project: { select: { orgId: true } } },
+  })
   if (!targetMembership) {
     throw createError({ statusCode: 404, statusMessage: "Member not found in project" })
   }
@@ -46,15 +49,21 @@ export default defineEventHandler(async (event) => {
     data.environment = result.data.environment
   }
 
-  const updatedMembership = await db.projectMembership.update({
-    where: { userId_projectId: { userId: memberId, projectId } },
-    data,
-    select: {
-      role: true,
-      environment: true,
-      user: { select: { id: true, email: true, name: true, image: true } },
-      project: { select: { id: true, name: true, orgId: true, org: { select: { id: true, name: true } } } },
-    },
+  const updatedMembership = await db.$transaction(async (tx) => {
+    if (targetMembership.role === "ADMIN" && nextRole === "MEMBER") {
+      await tx.serviceToken.deleteMany({ where: { createdBy: memberId, projectId, user: { orgMemberships: { none: { orgId: targetMembership.project.orgId, role: "OWNER" } } } } })
+    }
+
+    return tx.projectMembership.update({
+      where: { userId_projectId: { userId: memberId, projectId } },
+      data,
+      select: {
+        role: true,
+        environment: true,
+        user: { select: { id: true, email: true, name: true, image: true } },
+        project: { select: { id: true, name: true, orgId: true, org: { select: { id: true, name: true } } } },
+      },
+    })
   })
 
   const changes: string[] = []

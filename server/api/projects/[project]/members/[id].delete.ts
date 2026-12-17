@@ -31,7 +31,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: "Cannot leave project as owner. Transfer ownership or delete the project first." })
   }
 
-  await db.projectMembership.delete({ where: { userId_projectId: { userId: memberId, projectId } } })
+  await db.$transaction([
+    db.serviceToken.deleteMany({ where: { createdBy: memberId, projectId, user: { orgMemberships: { none: { orgId: targetMembership.project.orgId, role: "OWNER" } } } } }),
+    db.projectMembership.delete({ where: { userId_projectId: { userId: memberId, projectId } } }),
+  ])
 
   await createAuditLog({
     event,
