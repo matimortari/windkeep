@@ -32,6 +32,7 @@ export default defineEventHandler(async (event) => {
   }
 
   await db.$transaction([
+    db.serviceToken.deleteMany({ where: { createdBy: memberId, project: { orgId } } }),
     db.projectMembership.deleteMany({ where: { userId: memberId, project: { orgId } } }),
     db.orgMembership.delete({ where: { userId_orgId: { userId: memberId, orgId } } }),
   ])

@@ -27,6 +27,7 @@ export default defineEventHandler(async (event) => {
   // Delete solo-owned orgs (cascades to projects and memberships) and the user in a single transaction
   const soloOwnedOrgs = accountData.orgMemberships.filter(m => m.org._count.memberships === 1).map(m => m.org.id)
   await db.$transaction([
+    db.serviceToken.deleteMany({ where: { createdBy: sessionUser.id } }),
     db.organization.deleteMany({ where: { id: { in: soloOwnedOrgs } } }),
     db.user.delete({ where: { id: sessionUser.id } }),
   ])
