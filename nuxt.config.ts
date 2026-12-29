@@ -40,6 +40,10 @@ export default defineNuxtConfig({
     "/api/**": { headers: { "Cache-Control": "no-store" } },
   },
   devServer: { host: "0.0.0.0" },
+  nitro: {
+    devStorage: { data: { driver: "memory" } },
+    experimental: { openAPI: true },
+  },
   vite: {
     server: {
       allowedHosts: [new URL(process.env.NUXT_PUBLIC_BASE_URL!).hostname],
