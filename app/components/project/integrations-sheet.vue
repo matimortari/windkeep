@@ -96,8 +96,8 @@
                   {{ selected.secretsHint }}
                 </p>
 
-                <div v-if="generatedSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-4 rounded-md border bg-muted/30 p-4">
-                  <div v-for="row in generatedSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
+                <ul v-if="secretRows.length" class="mt-4 flex min-w-0 flex-col gap-2">
+                  <li v-for="row in secretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
                     <div class="navigation-group relative min-w-0">
                       <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
                       <span
@@ -110,42 +110,25 @@
                         v-if="row.description" class="tooltip bottom-full left-0 z-10 max-w-full peer-hover/tip:translate-y-0 peer-hover/tip:opacity-100"
                         :class="openTooltipKey === `secret-${row.name}` ? 'translate-y-0! opacity-100!' : ''"
                       >{{ row.description }}</span>
-                      <button type="button" class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${row.name}`" @click="copyValue(row.name, row.value)">
+                      <button
+                        v-if="row.value" type="button"
+                        class="shrink-0 cursor-pointer text-primary" :aria-label="`Copy ${row.name}`"
+                        @click="copyValue(row.name, row.value)"
+                      >
                         <icon :name="copyIcons[row.name]?.icon.value || 'ph:copy-bold'" size="15" />
                       </button>
                     </div>
-                    <span class="text-caption min-w-0 truncate font-mono!">{{ row.value }}</span>
-                  </div>
-                </div>
-
-                <ul v-if="manualSecretRows.length" class="mt-4 flex min-w-0 flex-col gap-2">
-                  <li v-for="row in manualSecretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
-                    <div class="navigation-group relative min-w-0">
-                      <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
-                      <span
-                        v-if="row.description" class="peer/tip shrink-0 cursor-pointer text-muted-foreground"
-                        :aria-expanded="openTooltipKey === `secret-${row.name}`" @click.stop="toggleTooltip(`secret-${row.name}`, $event)"
-                      >
-                        <icon name="ph:info-bold" size="15" />
-                      </span>
-                      <span
-                        v-if="row.description" class="tooltip bottom-full left-0 z-10 max-w-full peer-hover/tip:translate-y-0 peer-hover/tip:opacity-100"
-                        :class="openTooltipKey === `secret-${row.name}` ? 'translate-y-0! opacity-100!' : ''"
-                      >{{ row.description }}</span>
-                    </div>
-                    <span class="text-caption min-w-0">{{ row.placeholder }}</span>
+                    <button
+                      v-if="row.source === 'serviceToken' && !row.value && canManage" type="button"
+                      class="text-caption inline-flex w-fit cursor-pointer items-center gap-1 text-primary hover:underline" @click="isSecretsDialogOpen = true"
+                    >
+                      <icon name="ph:key-bold" size="15" />
+                      <span>Generate Token</span>
+                    </button>
+                    <span v-else-if="row.source === 'serviceToken' && !row.value" class="text-caption text-xs! text-warning">Only project owners and admins can create service tokens.</span>
+                    <span v-else class="text-caption min-w-0" :class="row.value ? 'truncate' : ''">{{ row.value || row.placeholder }}</span>
                   </li>
                 </ul>
-
-                <div class="mt-4 flex flex-col gap-2">
-                  <button type="button" class="btn-primary w-fit" :disabled="!canManage" @click="isSecretsDialogOpen = true">
-                    <icon name="ph:key-bold" size="20" />
-                    <span>Generate Token</span>
-                  </button>
-                  <p v-if="!canManage" class="text-caption text-xs! text-warning">
-                    Only project owners and admins can create service tokens.
-                  </p>
-                </div>
               </details>
 
               <details v-if="snippet" class="group py-4">
@@ -250,12 +233,10 @@ function resolveSecretPlaceholder(secret: IntegrationSecretVar) {
 const secretRows = computed(() => (selected.value?.secrets ?? []).map(secret => ({
   name: secret.name,
   description: secret.description,
+  source: secret.source,
   value: resolveSecretValue(secret),
   placeholder: resolveSecretPlaceholder(secret),
 })))
-
-const generatedSecretRows = computed(() => secretRows.value.filter(row => row.value))
-const manualSecretRows = computed(() => secretRows.value.filter(row => !row.value))
 
 function handleTokenCreated(payload: { rawToken: string, environments: Environment[] }) {
   generatedRawToken.value = payload.rawToken

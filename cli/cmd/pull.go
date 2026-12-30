@@ -66,7 +66,7 @@ Examples:
 			return fmt.Errorf("failed to write '%s': %w", outputFile, err)
 		}
 
-		ui.PrintSuccess("Pulled %d secret(s) → %s", len(lines), ui.Highlight(outputFile))
+		ui.PrintSuccess("Pulled %d secret(s) > %s", len(lines), ui.Highlight(outputFile))
 		return nil
 	},
 }

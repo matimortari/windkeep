@@ -27,7 +27,7 @@ and are the right choice for CI/CD – they can only read secrets.`,
 			ui.PrintInfo("Login to the WindKeep CLI")
 			fmt.Println()
 			ui.PrintInfo("Personal token: %s", ui.Highlight(config.APIURL+"/admin/preferences"))
-			ui.PrintInfo("Service token:  project → Access Control (recommended for CI)")
+			ui.PrintInfo("Service token:  project > Access Control (recommended for CI)")
 			fmt.Println()
 
 			token, err := speakeasy.Ask("Enter your token: ")

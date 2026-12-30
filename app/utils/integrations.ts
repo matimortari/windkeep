@@ -51,14 +51,13 @@ const windkeepSecrets: IntegrationSecretVar[] = [
     name: "WINDKEEP_TOKEN",
     description: "Service token with access to the environments you want synced (Bearer st_…).",
     source: "serviceToken",
-    placeholder: "Generate Token below",
     instruction: true,
   },
   {
     name: "WINDKEEP_ENVIRONMENT",
     description: "Which secret environment to inject (DEVELOPMENT, STAGING, or PRODUCTION). Required so multi-env tokens cannot mix values.",
     source: "environment",
-    placeholder: "PRODUCTION",
+    placeholder: "e.g. PRODUCTION",
   },
 ]
 
@@ -72,7 +71,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     docsUrl: "https://docs.railway.com/guides/cli",
     docsLabel: "Railway CLI docs",
     secretsHeading: "GitHub Actions secrets",
-    secretsHint: "Add these under your repository → Settings → Secrets and variables → Actions.",
+    secretsHint: "Add these under your repository > Settings > Secrets and variables > Actions.",
     snippetHeading: "Workflow file",
     snippetHint: "Commit this file to .github/workflows/. On the next push to main, secrets sync to Railway and the service deploys.",
     defaultTokenName: "Railway Deploy",
@@ -84,11 +83,11 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
       {
         title: "Create a Railway API token",
-        body: "In Railway → Account Settings → Tokens, create a token with access to the target project. Store it as RAILWAY_TOKEN in GitHub Actions secrets.",
+        body: "In Railway > Account Settings > Tokens, create a token with access to the target project. Store it as RAILWAY_TOKEN in GitHub Actions secrets.",
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Railway values from Railway.",
+        body: "In your repo > Settings > Secrets and variables > Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Railway values from Railway.",
       },
       {
         title: "Commit the workflow",
@@ -100,7 +99,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       {
         name: "RAILWAY_TOKEN",
         description: "Railway account or project token used by the CLI.",
-        placeholder: "From Railway → Account Settings → Tokens",
+        placeholder: "From Railway > Account Settings > Tokens",
         instruction: true,
       },
       {
@@ -187,7 +186,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     docsUrl: "https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions",
     docsLabel: "GitHub Actions secrets docs",
     secretsHeading: "GitHub Actions secrets",
-    secretsHint: "Add these under your repository → Settings → Secrets and variables → Actions.",
+    secretsHint: "Add these under your repository > Settings > Secrets and variables > Actions.",
     snippetHeading: "Workflow file",
     snippetHint: "Commit this file to .github/workflows/, or paste the Fetch WindKeep secrets step into an existing workflow.",
     defaultTokenName: "GitHub Actions CI",
@@ -199,7 +198,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT. Values can be copied from the dialog.",
+        body: "In your repo > Settings > Secrets and variables > Actions, add WINDKEEP_PROJECT_ID, WINDKEEP_TOKEN, and WINDKEEP_ENVIRONMENT. Values can be copied from the dialog.",
       },
       {
         title: "Add the fetch step",
@@ -210,11 +209,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
         body: "Any step after the fetch step can read the injected variables as normal environment variables (e.g. $DATABASE_URL).",
       },
     ],
-    secrets: windkeepSecrets.map(s =>
-      s.name === "WINDKEEP_TOKEN"
-        ? { ...s, placeholder: "Generate Token below" }
-        : s,
-    ),
+    secrets: windkeepSecrets,
     buildSnippet: ({ baseURL, projectId, projectSlug }) => ({
       filename: ".github/workflows/ci.yml",
       language: "yml",
@@ -272,7 +267,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     docsUrl: "https://vercel.com/docs/cli/env",
     docsLabel: "Vercel CLI env docs",
     secretsHeading: "GitHub Actions secrets",
-    secretsHint: "Add these under your repository → Settings → Secrets and variables → Actions.",
+    secretsHint: "Add these under your repository > Settings > Secrets and variables > Actions.",
     snippetHeading: "Workflow file",
     snippetHint: "Commit this file to .github/workflows/. On the next push to main, secrets sync to Vercel Production and a deploy is triggered.",
     defaultTokenName: "Vercel Sync",
@@ -284,11 +279,11 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
       {
         title: "Create a Vercel token",
-        body: "In Vercel → Account Settings → Tokens, create a token with access to the target team/project. Store it as VERCEL_TOKEN. Also copy the Org ID and Project ID from the project settings.",
+        body: "In Vercel > Account Settings > Tokens, create a token with access to the target team/project. Store it as VERCEL_TOKEN. Also copy the Org ID and Project ID from the project settings.",
       },
       {
         title: "Add GitHub Actions secrets",
-        body: "In your repo → Settings → Secrets and variables → Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Vercel values from Vercel.",
+        body: "In your repo > Settings > Secrets and variables > Actions, add the variables listed below. WindKeep values can be copied from the dialog; fill in Vercel values from Vercel.",
       },
       {
         title: "Commit the workflow",
@@ -300,7 +295,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       {
         name: "VERCEL_TOKEN",
         description: "Vercel personal or team token used by the CLI.",
-        placeholder: "From Vercel → Account Settings → Tokens",
+        placeholder: "From Vercel > Account Settings > Tokens",
         instruction: true,
       },
       {
@@ -400,11 +395,8 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       },
     ],
     secrets: windkeepSecrets.map((s) => {
-      if (s.name === "WINDKEEP_TOKEN") {
-        return { ...s, placeholder: "Generate Token below" }
-      }
       if (s.name === "WINDKEEP_ENVIRONMENT") {
-        return { ...s, placeholder: "DEVELOPMENT" }
+        return { ...s, placeholder: "e.g. DEVELOPMENT" }
       }
       return s
     }),
@@ -440,7 +432,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
           String.raw`printf '%s="%s"\n' "$KEY" "$ESCAPED" >> "$ENV_FILE"`,
         ]),
         "",
-        "echo \"Wrote $COUNT secret(s) → $ENV_FILE\"",
+        "echo \"Wrote $COUNT secret(s) to $ENV_FILE\"",
         "docker compose -f \"$COMPOSE_FILE\" --env-file \"$ENV_FILE\" up \"$@\"",
         "",
         `# Project: ${projectId}`,

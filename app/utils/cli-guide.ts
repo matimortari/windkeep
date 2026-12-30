@@ -52,7 +52,7 @@ const INDEX_CONTENT: CliSection[] = [
         { code: "WINDKEEP_TOKEN" },
         " and ",
         { code: "WINDKEEP_PROJECT_ID" },
-        " in the environment – see Guides → CI/CD.",
+        " in the environment – see Guides > CI/CD.",
       ],
     ],
     note: ["Login validates your token and saves credentials to ", { code: "~/.config/windkeep/config.yml" }, " (Linux) or ", { code: "%APPDATA%\\windkeep\\config.yml" }, " (Windows)."],

@@ -1,6 +1,6 @@
 <template>
   <Dialog :is-open="dialog.isOpen('secrets')" :title="isUpdateMode ? 'Edit Secret' : 'Create New Secret'" @update:is-open="dialog.close('secrets')">
-    <form class="flex flex-col gap-2" @submit.prevent="handleSubmit">
+    <form class="flex flex-col gap-2 contain-inline-size" @submit.prevent="handleSubmit">
       <div class="flex flex-col items-start gap-1">
         <label for="key" class="text-sm font-semibold">Key</label>
         <input id="key" v-model="form.key" type="text">
@@ -14,7 +14,7 @@
       </div>
 
       <div class="flex flex-col items-start gap-1">
-        <label for="new-tag" class="text-sm font-semibold">Tags</label>
+        <label for="new-tag" class="text-sm font-semibold">Tags (optional)</label>
         <div class="flex w-full flex-row gap-2">
           <input
             id="new-tag" v-model="newTagInput"

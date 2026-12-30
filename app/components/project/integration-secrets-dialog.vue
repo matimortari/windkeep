@@ -3,25 +3,22 @@
     <template v-if="generatedRawToken">
       <div class="flex flex-col gap-4 md:w-xl">
         <p class="text-caption">
-          Copy these into your CI provider. The token won't be shown again after you close this dialog.
+          Copy these into your CI provider now. You won't be able to see the token again later.
         </p>
 
-        <div class="flex min-w-0 flex-col gap-2 rounded-md border bg-muted/30 p-4">
-          <div v-for="row in generatedRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
+        <ul class="flex min-w-0 flex-col gap-2">
+          <li v-for="row in secretRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
             <div class="navigation-group min-w-0">
               <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
-              <button type="button" class="shrink-0 cursor-pointer text-muted-foreground" :aria-label="`Copy ${row.name}`" @click="copyValue(row.name, row.value)">
+              <button
+                v-if="row.value" type="button"
+                class="shrink-0 cursor-pointer text-primary" :aria-label="`Copy ${row.name}`"
+                @click="copyValue(row.name, row.value)"
+              >
                 <icon :name="copyIcons[row.name]?.icon.value || 'ph:copy-bold'" size="15" />
               </button>
             </div>
-            <span class="text-caption min-w-0 truncate font-mono!">{{ row.value }}</span>
-          </div>
-        </div>
-
-        <ul v-if="manualRows.length" class="flex min-w-0 flex-col gap-2">
-          <li v-for="row in manualRows" :key="row.name" class="flex min-w-0 flex-col gap-1">
-            <span class="min-w-0 truncate font-mono text-sm font-medium">{{ row.name }}</span>
-            <span class="text-caption min-w-0">{{ row.placeholder }}</span>
+            <span class="text-caption min-w-0" :class="row.value ? 'truncate' : ''">{{ row.value || row.placeholder }}</span>
           </li>
         </ul>
 
@@ -136,7 +133,6 @@ const secretRows = computed(() => (props.integration?.secrets ?? []).map((secret
 }))
 
 const generatedRows = computed(() => secretRows.value.filter(row => row.value))
-const manualRows = computed(() => secretRows.value.filter(row => !row.value))
 
 const copyIconKeys = [...new Set(INTEGRATIONS.flatMap(item => (item.secrets ?? []).map(secret => secret.name)))]
 const copyIcons = Object.fromEntries(copyIconKeys.map(key => [key, useActionIcon("ph:copy-bold")])) as Record<string, ReturnType<typeof useActionIcon>>

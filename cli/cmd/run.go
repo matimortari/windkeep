@@ -121,7 +121,7 @@ Flags:
 			ui.PrintInfo("Project: %s  •  Env: %s  •  Injecting %d secret(s)",
 				ui.Highlight(project.Name), ui.Info(string(env)), len(envVars))
 			for key := range envVars {
-				fmt.Printf("  %s %s\n", ui.Info("→"), key)
+				fmt.Printf("  %s %s\n", ui.Info(">"), key)
 			}
 			fmt.Println()
 		}
